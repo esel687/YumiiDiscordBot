@@ -359,9 +359,23 @@ client.on(Events.MessageCreate, async message => {
     const result = await moderateText(message.content, settings.automod.threshold || 0.82);
     if (!result.flagged) return;
     await message.delete().catch(() => {});
+    if (settings.automod.action === "delete_timeout") {
+      const member = await message.guild.members.fetch(message.author.id).catch(() => null);
+      const timeoutMinutes = Math.min(40320, Math.max(1, Number(settings.automod.timeoutMinutes) || 10));
+      if (member?.moderatable) {
+        await member.timeout(timeoutMinutes * 60 * 1000, `MoonBot KI-Auto-Mod: ${result.category}`).catch(error => {
+          console.error("AI moderation timeout failed:", error);
+        });
+      } else {
+        console.warn(`Could not timeout ${message.author.tag}: member is not moderatable by the bot.`);
+      }
+    }
     if (settings.automod.action !== "delete") {
+      const timeoutText = settings.automod.action === "delete_timeout"
+        ? ` Zusätzlich wurde ein Timeout von ${Math.min(40320, Math.max(1, Number(settings.automod.timeoutMinutes) || 10))} Minuten verhängt, sofern die Discord-Rollenrechte dies erlauben.`
+        : "";
       await message.channel.send({
-        content: `<@${message.author.id}> Deine Nachricht wurde von MoonBot ausgeblendet. Bitte bleib respektvoll.`,
+        content: `<@${message.author.id}> Deine Nachricht wurde von MoonBot ausgeblendet. Bitte bleib respektvoll.${timeoutText}`,
         allowedMentions: { users: [message.author.id] }
       }).then(warning => setTimeout(() => warning.delete().catch(() => {}), 7000)).catch(() => {});
     }
