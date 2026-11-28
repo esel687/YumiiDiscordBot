@@ -67,7 +67,8 @@ function normalizeSettings(input) {
       enabled: value.automod?.enabled === true || value.automod === true,
       logChannelId: stringValue(value.automod?.logChannelId, 24),
       threshold: typeof value.automod?.threshold === "number" ? Math.min(0.99, Math.max(0.5, value.automod.threshold)) : base.automod.threshold,
-      action: value.automod?.action === "delete" ? "delete" : "delete_warn"
+      action: ["delete", "delete_warn", "delete_timeout"].includes(value.automod?.action) ? value.automod.action : "delete_warn",
+      timeoutMinutes: Math.min(40320, Math.max(1, Number(value.automod?.timeoutMinutes) || 10))
     },
     voiceMaster: {
       enabled: value.voiceMaster?.enabled === true,
