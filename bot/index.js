@@ -148,6 +148,26 @@ client.once(Events.ClientReady, async readyClient => {
   }
 });
 
+client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
+  const settings = getGuildSettings(newMember.guild.id);
+  const config = settings.rolePrefix;
+  if (!config?.enabled || !Array.isArray(config.mappings) || !config.mappings.length) return;
+  const mappings = config.mappings
+    .filter(item => newMember.roles.cache.has(item.roleId) && item.prefix)
+    .sort((a, b) => {
+      const roleA = newMember.guild.roles.cache.get(a.roleId);
+      const roleB = newMember.guild.roles.cache.get(b.roleId);
+      return (roleB?.position || 0) - (roleA?.position || 0);
+    });
+  const knownPrefixes = settings.rolePrefix.mappings.map(item => item.prefix + " | ");
+  const currentName = newMember.nickname || newMember.user.username;
+  const cleanName = knownPrefixes.reduce((name, prefix) => name.startsWith(prefix) ? name.slice(prefix.length) : name, currentName);
+  const nextName = mappings.length ? `${mappings[0].prefix} | ${cleanName}`.slice(0, 32) : cleanName.slice(0, 32);
+  if (newMember.nickname !== nextName) {
+    await newMember.setNickname(nextName, "MoonBot Rollen-Präfix").catch(error => console.error("Role prefix update failed:", error));
+  }
+});
+
 client.on(Events.GuildCreate, guild => {
   getGuildSettings(guild.id);
   console.log(`Joined server: ${guild.name} (${guild.id})`);
