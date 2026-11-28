@@ -27,10 +27,10 @@ function RolePicker({label,value,roles,onChange,placeholder}:{label:string;value
   return <label className="discordPickerLabel">{label}<span className="discordPicker rolePicker"><ShieldCheck size={15}/><select value={value||""} onChange={e=>onChange(e.target.value)}><option value="">{placeholder}</option>{roles.map(role=><option key={role.id} value={role.id}>{role.name}</option>)}</select><ChevronDown size={15}/></span></label>;
 }
 export default function ServerManagement(){
- const params=useParams<{guildId:string}>(); const guildId=params.guildId;
+ const params=useParams<{guildId:string;module?:string}>(); const guildId=params.guildId;
  const [user,setUser]=useState<User|null>(null); const [settings,setSettings]=useState<any>(null);
  const [resources,setResources]=useState<Resources|null>(null); const [error,setError]=useState(""); const [resourceError,setResourceError]=useState(""); const [aiConfigured,setAiConfigured]=useState<boolean|null>(null);
- const [saving,setSaving]=useState(false); const [publishingPanel,setPublishingPanel]=useState(false); const [panelNotice,setPanelNotice]=useState(""); const [loading,setLoading]=useState(true); const [refreshing,setRefreshing]=useState(false); const [activeModule,setActiveModule]=useState<string>("");
+ const [saving,setSaving]=useState(false); const [publishingPanel,setPublishingPanel]=useState(false); const [panelNotice,setPanelNotice]=useState(""); const [loading,setLoading]=useState(true); const [refreshing,setRefreshing]=useState(false); const [activeModule,setActiveModule]=useState<string>(params.module??"");
  const guild=user?.guilds?.find(g=>g.id===guildId);
  const textChannels=useMemo(()=>resources?.channels.filter(c=>[0,5,15,16].includes(c.type))??[],[resources]);
  const categories=useMemo(()=>resources?.channels.filter(c=>c.type===4)??[],[resources]);
@@ -63,7 +63,7 @@ export default function ServerManagement(){
    {!settings&&!error&&<div className="moduleNotice">Lade Servereinstellungen …</div>}
    {settings&&<div className="moduleWorkspace">
     <aside className="moduleSidebar"><div className="moduleSidebarTitle">BOT-MODULE</div>
-     {modules.map((m,index)=>{const Icon=m.icon;const value=settings[m.key]??{};return <Fragment key={m.key}>{m.category&&(index===0||modules[index-1].category!==m.category)&&<div className="moduleSidebarTitle">{m.category}</div>}<button className={activeModule===m.key?"moduleNavItem active":"moduleNavItem"} onClick={()=>m.key==="tickets"?window.location.assign("/dashboard/"+guildId+"/ticket"):setActiveModule(m.key)}><Icon size={17}/><span>{m.name}</span><i className={value.enabled?"moduleStatus enabled":"moduleStatus"} /></button></Fragment>;})}
+     {modules.map((m,index)=>{const Icon=m.icon;const value=settings[m.key]??{};return <Fragment key={m.key}>{m.category&&(index===0||modules[index-1].category!==m.category)&&<div className="moduleSidebarTitle">{m.category}</div>}<button className={activeModule===m.key?"moduleNavItem active":"moduleNavItem"} onClick={()=>window.location.assign("/dashboard/"+guildId+"/"+(m.key==="tickets"?"ticket":m.key))}><Icon size={17}/><span>{m.name}</span><i className={value.enabled?"moduleStatus enabled":"moduleStatus"} /></button></Fragment>;})}
     </aside>
     <div className="moduleWorkspaceMain">
      {!activeModule&&<article className="moduleManagePanel"><div className="modulePanelHeader"><div><h2>Modul auswählen</h2><p>Wähle links ein Bot-Modul aus, um die Einstellungen zu öffnen.</p></div></div></article>}
