@@ -55,7 +55,7 @@ function normalizeSettings(input) {
     autorole: { enabled: value.autorole?.enabled === true, roleId: stringValue(value.autorole?.roleId, 24) },
     rolePrefix: {
       enabled: value.rolePrefix?.enabled === true,
-      mappings: Array.isArray(value.rolePrefix?.mappings) ? value.rolePrefix.mappings.slice(0, 25).map(item => ({ roleId: stringValue(item?.roleId, 24), prefix: stringValue(item?.prefix, 16) })).filter(item => /^\\d{17,20}$/.test(item.roleId) && item.prefix) : []
+      mappings: Array.isArray(value.rolePrefix?.mappings) ? value.rolePrefix.mappings.slice(0, 25).map(item => ({ roleId: stringValue(item?.roleId, 24), prefix: stringValue(item?.prefix, 16) })).filter(item => /^\d{17,20}$/.test(item.roleId) && item.prefix) : []
     },
     selfroles: {
       enabled: value.selfroles?.enabled === true, channelId: stringValue(value.selfroles?.channelId, 24), roles,
