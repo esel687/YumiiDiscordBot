@@ -1,1 +1,56 @@
-export { default } from "../page";
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
+import { ArrowLeft, BookOpen, CheckCircle2, CirclePause, Save, LoaderCircle, Gift, Headphones, Bell, UserPlus, Users, ShieldCheck, Ban, Link2 } from "lucide-react";
+
+const modules: Record<string, any> = {
+ giveaways:{title:"Giveaways",description:"Veranstalte Gewinnspiele für deine Community.",icon:Gift,section:"Giveaway-Einstellungen",help:"Lege fest, in welchem Kanal MoonBot neue Gewinnspiele veröffentlichen soll."},
+ voiceMaster:{title:"Temp Voice",description:"Erstelle automatisch persönliche Sprachkanäle.",icon:Headphones,section:"Sprachkanäle",help:"Wähle den Startkanal und die Einstellungen für persönliche Sprachräume."},
+ welcome:{title:"Willkommensnachrichten",description:"Begrüße neue Mitglieder automatisch.",icon:Bell,section:"Willkommensnachricht",help:"Gestalte die Nachricht, die neue Mitglieder beim Beitritt erhalten."},
+ autorole:{title:"Auto Role",description:"Weise neuen Mitgliedern automatisch eine Rolle zu.",icon:UserPlus,section:"Automatische Rolle",help:"Die ausgewählte Rolle wird neuen Mitgliedern beim Beitritt zugewiesen."},
+ selfroles:{title:"Self Roles",description:"Lass Mitglieder ihre Rollen selbst auswählen.",icon:Users,section:"Rollen-Auswahl",help:"Wähle den Kanal und die Rollen für dein Rollen-Panel."},
+ automod:{title:"KI-Auto-Mod",description:"Erkenne problematische Nachrichten automatisch mit KI.",icon:ShieldCheck,section:"KI-Moderation",help:"Lege den Log-Kanal und die Moderationsaktion fest."},
+ antiSpam:{title:"Anti Spam",description:"Erkenne und verhindere schnelles Zuspammen.",icon:Ban,section:"Spam-Erkennung",help:"Bestimme, wie viele Nachrichten innerhalb des Zeitfensters erlaubt sind."},
+ antiLinks:{title:"Anti Links",description:"Begrenze unerwünschte Links auf deinem Server.",icon:Link2,section:"Link-Filter",help:"Erlaubte Domains bleiben verfügbar. Andere Links können gelöscht werden."}
+};
+
+export default function ModuleDashboardPage(){
+ const params=useParams<{guildId:string;module:string}>(), guildId=params.guildId, key=params.module, info=modules[key];
+ const [settings,setSettings]=useState<any>(null),[channels,setChannels]=useState<any[]>([]),[roles,setRoles]=useState<any[]>([]);
+ const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ useEffect(()=>{if(!info){setLoading(false);return;} Promise.all([
+ fetch("/api/bot/settings?guildId="+encodeURIComponent(guildId),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"Einstellungen konnten nicht geladen werden.");return d;}),
+ fetch("/api/bot/resources?guildId="+encodeURIComponent(guildId),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"Serverdaten konnten nicht geladen werden.");return d;})
+ ]).then(([s,r])=>{setSettings(s.settings);setChannels(r.channels||[]);setRoles(r.roles||[]);}).catch(e=>setError(e.message||"Daten konnten nicht geladen werden.")).finally(()=>setLoading(false));},[guildId,key]);
+ const value=settings?.[key]||{}, update=(patch:any)=>setSettings((s:any)=>({...s,[key]:{...s[key],...patch}}));
+ const textChannels=useMemo(()=>channels.filter(c=>[0,5,15,16].includes(c.type)),[channels]), voiceChannels=useMemo(()=>channels.filter(c=>c.type===2),[channels]), categories=useMemo(()=>channels.filter(c=>c.type===4),[channels]);
+ async function save(){setSaving(true);setError("");setNotice("");try{const r=await fetch("/api/bot/settings?guildId="+encodeURIComponent(guildId),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({settings})});const d=await r.json();if(!r.ok)throw Error(d.error||"Speichern fehlgeschlagen.");setSettings(d.settings);setNotice("Änderungen gespeichert.");}catch(e:any){setError(e.message||"Speichern fehlgeschlagen.");}finally{setSaving(false);}}
+ if(loading)return <main className="dashboardShell ticket-page"><div className="ticket-loading"><LoaderCircle className="ticket-spin"/> Modul wird geladen …</div></main>;
+ if(!info)return <main className="dashboardShell ticket-page"><button className="ticket-back" onClick={()=>window.location.assign("/dashboard/"+guildId)}><ArrowLeft size={16}/> Zur Serververwaltung</button><div className="ticket-alert ticket-alert-error">Dieses Modul wurde nicht gefunden.</div></main>;
+ const Icon=info.icon;
+ const channelField=(label:string,name:string,list:any[],empty:string)=><label className="ticket-field"><span>{label}</span><span className="ticket-select-wrap"><select value={value[name]||""} onChange={e=>update({[name]:e.target.value})}><option value="">{empty}</option>{list.map(c=><option key={c.id} value={c.id}>#{c.name}</option>)}</select></span></label>;
+ const textField=(label:string,name:string,placeholder="")=><label className="ticket-field"><span>{label}</span><input value={value[name]||""} placeholder={placeholder} onChange={e=>update({[name]:e.target.value})}/></label>;
+ const numberField=(label:string,name:string,def:number,min:number,max:number)=><label className="ticket-field"><span>{label}</span><input type="number" min={min} max={max} value={value[name]??def} onChange={e=>update({[name]:Number(e.target.value)})}/></label>;
+ const actionField=<label className="ticket-field"><span>Aktion</span><select value={value.action||"delete_warn"} onChange={e=>update({action:e.target.value})}><option value="delete_warn">Löschen und warnen</option><option value="delete">Nur löschen</option></select></label>;
+ return <main className="dashboardShell ticket-page">
+  <div className="ticket-topline"><button className="ticket-back" onClick={()=>window.location.assign("/dashboard/"+guildId)}><ArrowLeft size={16}/> Zur Serververwaltung</button><a className="ticket-doc" href="#" onClick={e=>e.preventDefault()}><BookOpen size={16}/> Dokumentation</a></div>
+  <header className="ticket-page-head"><div><h1>{info.title}</h1><p>{info.description}</p></div></header>
+  {error&&<div className="ticket-alert ticket-alert-error" role="alert">{error}</div>}{notice&&<div className="ticket-alert" role="status">{notice}</div>}
+  {settings&&<>
+   <section className={value.enabled?"ticket-status ticket-status-on":"ticket-status"}><div className="ticket-status-copy">{value.enabled?<CheckCircle2 size={22}/>:<CirclePause size={22}/>}<div><strong>{value.enabled?"Modul aktiviert":"Modul deaktiviert"}</strong><p>{value.enabled?"Dieses Modul ist aktuell aktiv. Du kannst es jederzeit deaktivieren.":"Dieses Modul ist aktuell deaktiviert. Aktiviere es, um die Funktion zu nutzen."}</p></div></div><button className="ticket-button ticket-button-outline" onClick={()=>update({enabled:!value.enabled})}>{value.enabled?"Deaktivieren":"Aktivieren"}</button></section>
+   <section className="ticket-card"><div className="ticket-card-head"><div><h2><Icon size={19} style={{display:"inline",verticalAlign:"middle",marginRight:8}}/>{info.section}</h2><p>{info.help}</p></div></div>
+    <div className="ticket-fields">
+     {key==="giveaways"&&channelField("Giveaway-Kanal","channelId",textChannels,"Aktuellen Kanal verwenden")}
+     {key==="voiceMaster"&&<>{channelField("Beitreten-zum-Erstellen-Kanal","joinChannelId",voiceChannels,"Sprachkanal auswählen …")}{channelField("Kategorie für temporäre Räume","categoryId",categories,"Keine Kategorie")}{textField("Raumname","nameTemplate","Raum von {username}")}{numberField("Nutzerlimit (0 = unbegrenzt)","userLimit",0,0,99)}</>}
+     {key==="welcome"&&<>{channelField("Willkommens-Kanal","channelId",textChannels,"Kanal auswählen …")}{textField("Embed-Titel","title")}{<label className="ticket-field"><span>Willkommensnachricht</span><textarea rows={4} value={value.message||""} onChange={e=>update({message:e.target.value})}/><small>Platzhalter: {"{user}"}, {"{username}"}, {"{server}"}</small></label>}<label className="ticket-field"><span>Embed-Farbe</span><input type="color" value={value.color||"#22d3ee"} onChange={e=>update({color:e.target.value})}/></label><label className="ticket-check"><input type="checkbox" checked={value.mentionUser!==false} onChange={e=>update({mentionUser:e.target.checked})}/> Mitglied erwähnen</label></>}
+     {key==="autorole"&&<label className="ticket-field"><span>Automatische Rolle</span><select value={value.roleId||""} onChange={e=>update({roleId:e.target.value})}><option value="">Rolle auswählen …</option>{roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>}
+     {key==="selfroles"&&<>{channelField("Rollen-Auswahl-Kanal","channelId",textChannels,"Kanal auswählen …")}<label className="ticket-field"><span>Auswählbare Rollen</span><select multiple value={(value.roles||[]).map((r:any)=>typeof r==="string"?r:r.id)} onChange={e=>update({roles:Array.from(e.target.selectedOptions).map(o=>({id:o.value,label:roles.find(r=>r.id===o.value)?.name||"Rolle"}))})}>{roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select><small>Mehrfachauswahl mit STRG oder CMD.</small></label>{textField("Panel-Titel","panelTitle","Deine Rollen")}<label className="ticket-field"><span>Beschreibung</span><textarea rows={3} value={value.panelDescription||""} onChange={e=>update({panelDescription:e.target.value})}/></label></>}
+     {key==="automod"&&<>{channelField("Moderations-Log-Kanal","logChannelId",textChannels,"Kein Log-Kanal")}{actionField}<label className="ticket-field"><span>Erkennungs-Schwelle</span><select value={String(value.threshold??0.82)} onChange={e=>update({threshold:Number(e.target.value)})}><option value="0.65">Niedrig</option><option value="0.82">Normal</option><option value="0.92">Hoch</option></select></label></>}
+     {key==="antiSpam"&&<>{numberField("Maximale Nachrichten","maxMessages",5,2,15)}{numberField("Zeitfenster in Sekunden","intervalSeconds",6,2,30)}{actionField}</>}
+     {key==="antiLinks"&&<><label className="ticket-field"><span>Erlaubte Domains</span><textarea rows={5} placeholder={"youtube.com\ndiscord.com\ntwitch.tv"} value={(value.allowedDomains||[]).join("\n")} onChange={e=>update({allowedDomains:e.target.value.split(/\r?\n/).map((d:string)=>d.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").split(/[\s/:?#]/)[0]).filter(Boolean)})}/><small>Eine Domain pro Zeile, maximal 100 Domains.</small></label>{channelField("Ausnahme-Kanal (Links immer erlaubt)","allowedChannelId",textChannels,"Keine Ausnahme")}{actionField}</>}
+    </div>
+    <div className="ticket-editor-actions"><button className="ticket-button ticket-button-primary" disabled={saving} onClick={save}><Save size={16}/>{saving?"Speichert …":"Änderungen speichern"}</button></div>
+   </section>
+  </>}
+ </main>;
+}
