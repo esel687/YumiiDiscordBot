@@ -17,6 +17,7 @@ function defaults() {
     welcome: { enabled: false, channelId: "", message: "Willkommen {user} auf {server}!", title: "Willkommen!", color: "#22d3ee", mentionUser: true },
     tickets: { enabled: false, categoryId: "", supportRoleId: "", panelChannelId: "", panelTitle: "Support benötigt?", panelDescription: "Klicke auf die Schaltfläche, um ein privates Support-Ticket zu erstellen.", buttonLabel: "Ticket erstellen", color: "#22d3ee" },
     autorole: { enabled: false, roleId: "" },
+    rolePrefix: { enabled: false, mappings: [] },
     selfroles: { enabled: false, channelId: "", roles: [], panelTitle: "Deine Rollen", panelDescription: "Wähle die Rollen aus, die du haben möchtest. Entferne die Auswahl, um eine Rolle wieder abzugeben.", placeholder: "Wähle deine Rollen" },
     automod: { enabled: false, logChannelId: "", threshold: 0.82, action: "delete_warn" },
     voiceMaster: { enabled: false, joinChannelId: "", categoryId: "", nameTemplate: "Raum von {username}", userLimit: 0 },
@@ -52,6 +53,10 @@ function normalizeSettings(input) {
       color: /^#[0-9a-fA-F]{6}$/.test(value.tickets?.color || "") ? value.tickets.color : base.tickets.color
     },
     autorole: { enabled: value.autorole?.enabled === true, roleId: stringValue(value.autorole?.roleId, 24) },
+    rolePrefix: {
+      enabled: value.rolePrefix?.enabled === true,
+      mappings: Array.isArray(value.rolePrefix?.mappings) ? value.rolePrefix.mappings.slice(0, 25).map(item => ({ roleId: stringValue(item?.roleId, 24), prefix: stringValue(item?.prefix, 16) })).filter(item => /^\\d{17,20}$/.test(item.roleId) && item.prefix) : []
+    },
     selfroles: {
       enabled: value.selfroles?.enabled === true, channelId: stringValue(value.selfroles?.channelId, 24), roles,
       panelTitle: stringValue(value.selfroles?.panelTitle, 100) || base.selfroles.panelTitle,
@@ -105,7 +110,7 @@ function setGuildSettings(guildId, settings) {
 }
 function setGuildModule(guildId, moduleName, enabled) {
   const current = getGuildSettings(guildId);
-  if (!["welcome", "tickets", "autorole", "selfroles", "automod", "voiceMaster", "antiSpam", "antiLinks", "giveaways"].includes(moduleName)) throw new Error("Unknown module");
+  if (!["welcome", "tickets", "autorole", "rolePrefix", "selfroles", "automod", "voiceMaster", "antiSpam", "antiLinks", "giveaways"].includes(moduleName)) throw new Error("Unknown module");
   current[moduleName].enabled = enabled;
   return setGuildSettings(guildId, current);
 }
