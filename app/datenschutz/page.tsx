@@ -13,9 +13,13 @@ export default function Datenschutz() {
       <p style={{ ...p, padding: 16, border: "1px solid #b45309", borderRadius: 10, background: "#451a0333" }}><strong>Bitte vor dem öffentlichen Einsatz prüfen:</strong> Diese Erklärung ist ein technischer Entwurf auf Grundlage des derzeit eingesehenen Projektcodes und keine Rechtsberatung. Der tatsächliche Verantwortliche, die Rechtsgrundlagen, Hosting-Anbieter, Serverstandorte, Auftragsverarbeitungsverträge und konkreten Löschfristen müssen anhand des realen Betriebs bestätigt werden. Nicht zutreffende Angaben müssen angepasst werden.</p>
 
       <section style={section}><h2 style={h}>1. Verantwortlicher für die Datenverarbeitung</h2>
-        <p style={p}>Nach den Angaben des Betreibers ist Phillip Fräßdorf Betreiber von MoonBot und für die Zwecke und Mittel der Verarbeitung personenbezogener Daten verantwortlich. Datenschutzanfragen können an folgende Kontaktadresse gerichtet werden:</p>
-        <p style={p}>Betreiber von MoonBot / Verantwortlicher: Phillip Fräßdorf<br/>Hugo-Heimann-Straße 1/B<br/>12353 Berlin, Deutschland<br/>E-Mail: <a href="mailto:phillip.fraessdorf@icloud.com" style={{ color: "#67e8f9" }}>phillip.fraessdorf@icloud.com</a></p>
-        <p style={p}>Diese Angabe muss den tatsächlichen Verhältnissen entsprechen: Verantwortlicher im Sinne der DSGVO ist, wer tatsächlich über Zwecke und Mittel der Verarbeitung entscheidet. Die Betreiber- und Verantwortlichenrolle sowie die Kontaktdaten sollten vor Veröffentlichung rechtlich geprüft werden.</p>
+        <p style={p}>Betreiber der Website und des Discord-Bots MoonBot:</p>
+        <p style={p}>Yumii<br/><br/>c/o Phillip Fräßdorf<br/>Hugo-Heimann-Straße 1B<br/>12353, Berlin<br/>Deutschland</p>
+        <p style={p}>Kontakt</p>
+        <p style={p}>E-Mail: <a href="mailto:phillip.fraessdorf@icloud.com" style={{ color: "#67e8f9" }}>phillip.fraessdorf@icloud.com</a></p>
+        <p style={p}>Zustellungsbevollmächtigter<br/>Phillip Fräßdorf</p>
+        <p style={p}>Die Zustellungsbevollmächtigung beschränkt sich auf die Entgegennahme und Weiterleitung von Schriftstücken. Betreiber und Verantwortlicher für MoonBot bleibt der oben genannte Anbieter.</p>
+        <p style={p}>Datenschutzanfragen können an die oben genannte E-Mail-Adresse gerichtet werden. Bitte prüft vor Veröffentlichung, dass die Angaben zur tatsächlich verantwortlichen Stelle nach DSGVO passen. Die Zustellungsbevollmächtigung allein macht eine Person nicht automatisch zum Verantwortlichen für die Datenverarbeitung.</p>
       </section>
 
       <section style={section}><h2 style={h}>2. Welche Daten verarbeitet werden</h2>
