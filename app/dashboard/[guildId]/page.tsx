@@ -14,6 +14,7 @@ const modules=[
   {key:"voiceMaster",name:"Temp Voice",icon:Headphones,desc:"Wofür: Mitglieder bekommen eigene temporäre Sprachräume. Kann: beim Betreten des festgelegten Startkanals einen persönlichen Sprachkanal mit konfigurierbarem Namen und Nutzerlimit erstellen."},
   {key:"welcome",name:"Willkommensnachrichten",icon:Bell,desc:"Wofür: Neue Mitglieder willkommen heißen. Kann: beim Beitritt eine Nachricht im ausgewählten Kanal senden, mit anpassbarem Text, Titel, Farbe und optionaler Erwähnung."},
   {key:"autorole",name:"Auto Role",icon:UserPlus,desc:"Wofür: Neue Mitglieder direkt einer Startrolle zuweisen. Kann: jedem beitretenden Mitglied automatisch die ausgewählte Discord-Rolle geben."},
+  {key:"rolePrefix",name:"Rollen-Präfix",icon:UserPlus,desc:"Zeigt je nach Rolle ein Präfix vor dem Server-Spitznamen an, z. B. Member | Alex."},
   {key:"selfroles",name:"Self Roles",icon:Users,desc:"Wofür: Mitglieder können passende Rollen selbst wählen. Kann: ein Rollen-Auswahl-Panel in einem Kanal bereitstellen und die dort konfigurierten Rollen zur Auswahl anbieten."},
   {key:"tickets",name:"Ticket",icon:Ticket,desc:"Wofür: Mitglieder können Hilfe vom Team anfordern. Kann: private Ticket-Kanäle erstellen und dafür die festgelegte Support-Rolle sowie den Panel-Kanal verwenden."},
   {key:"automod",name:"KI-Auto-Mod",category:"Sicherheit",icon:ShieldCheck,desc:"Wofür: Problematische Nachrichten in der Community erkennen. Kann: Nachrichten mithilfe der verbundenen KI prüfen und je nach Einstellung löschen und/oder im Moderationskanal protokollieren."},
