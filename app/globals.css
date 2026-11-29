@@ -1085,3 +1085,10 @@ input,select,textarea{font-size:16px}
   .publicNav>.brand .brandIcon{width:26px!important;height:26px!important;flex-basis:26px!important}
   .publicNav>.brand>span:last-child{font-size:14px!important}
 }
+
+
+/* Language selector is part of the public top navigation */
+.publicNav .moonLanguage{position:relative;inset:auto;right:auto;bottom:auto;z-index:20;flex:0 0 auto}
+.publicNav .moonLanguageButton{min-height:38px;padding:8px 11px;border-radius:10px;font-size:11px}
+.publicNav .moonLanguageMenu{top:calc(100% + 9px);bottom:auto;right:0}
+@media(max-width:640px){.publicNav .moonLanguageButton{padding:7px 8px;gap:5px;font-size:10px}.publicNav .moonLanguageButton>span:nth-child(2){max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
