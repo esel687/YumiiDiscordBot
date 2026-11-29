@@ -12,7 +12,6 @@ export default function Datenschutz() {
       <Link href="/" style={{ color: "#67e8f9", textDecoration: "none" }}>← Zurück zu MoonBot</Link>
       <h1 style={{ fontSize: 34, margin: "28px 0 12px" }}>Datenschutzerklärung</h1>
       <p style={p}>Stand: 22. November 2026</p>
-      <p style={{ ...p, padding: 16, border: "1px solid #b45309", borderRadius: 10, background: "#451a0333" }}><strong>Bitte vor dem öffentlichen Einsatz prüfen:</strong> Diese Erklärung ist ein technischer Entwurf auf Grundlage des derzeit eingesehenen Projektcodes und keine Rechtsberatung. Der tatsächliche Verantwortliche, die Rechtsgrundlagen, Hosting-Anbieter, Serverstandorte, Auftragsverarbeitungsverträge und konkreten Löschfristen müssen anhand des realen Betriebs bestätigt werden. Nicht zutreffende Angaben müssen angepasst werden.</p>
 
       <section style={section}><h2 style={h}>1. Verantwortlicher für die Datenverarbeitung</h2>
         <p style={p}>Betreiber der Website und des Discord-Bots MoonBot:</p>
