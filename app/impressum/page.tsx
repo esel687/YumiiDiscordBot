@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+export const metadata = { title: "Impressum | MoonBot", description: "Anbieterkennzeichnung, Kontakt, Zustellungsbevollmächtigter und rechtliche Hinweise zum MoonBot-Projekt." };
+
 export default function Impressum() {
   return (
     <main style={{ minHeight: "100vh", background: "#080d18", color: "#f8fafc", padding: "44px 20px", fontFamily: "Arial, sans-serif" }}>
