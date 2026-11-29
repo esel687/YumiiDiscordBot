@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+export const metadata = { title: "Changelog | MoonBot", description: "Alle Neuigkeiten, Verbesserungen, Fehlerbehebungen und neuen Funktionen von MoonBot im Überblick." };
 import { ArrowLeft, CheckCircle2, Globe2, LayoutDashboard, Smartphone, UserRound, Wrench, ShieldCheck } from "lucide-react";
 
 const updates = [
