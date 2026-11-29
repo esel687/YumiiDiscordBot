@@ -54,7 +54,6 @@ export default function ServerManagement(){
  if(!user||!guild)return <main className="dashboardShell"><a className="backLink" href="/dashboard"><ArrowLeft size={15}/> Zur Serverübersicht</a><section className="emptyServers">Dieser Server ist nicht in deiner Sitzung enthalten. <a href="/api/auth/discord">Erneut mit Discord anmelden</a>.</section></main>;
  if(!guild.owner)return <main className="dashboardShell"><a className="backLink" href="/dashboard"><ArrowLeft size={15}/> Zur Serverübersicht</a><section className="emptyServers"><h2>Nur für Serverbesitzer</h2><p>Die MoonBot-Einstellungen können ausschließlich vom Besitzer dieses Discord-Servers geöffnet und geändert werden.</p></section></main>;
  return <main className="dashboardShell">
-  <header className="dashboardTop"><a className="brand" href="/"><span className="brandIcon"><img src="/moonbot-logo.svg" alt="MoonBot Logo"/></span><span>Moon<span className="accent">Bot</span></span></a><div className="dashboardTopRight"><AccountMenu userId={user.id} username={user.username} displayName={user.global_name} avatar={user.avatar}/></div></header>
   <section className="dashboardIntro"><a className="backLink" href="/dashboard"><ArrowLeft size={15}/> Alle Server</a><div className="selectedServerHero"><span className="serverAvatar">{guild.icon?<img src={"https://cdn.discordapp.com/icons/"+guild.id+"/"+guild.icon+".png?size=96"} alt=""/>:guild.name.slice(0,1).toUpperCase()}</span><div><div className="eyebrow">SERVERVERWALTUNG</div><h1>{guild.name}</h1><p>Wähle Kanäle und Rollen direkt aus deinem Discord-Server aus.</p></div></div></section>
   <section className="manageSection">
    <div className="sectionHead"><div><h2>Serververwaltung</h2><p>Wähle links ein Modul aus, um es zu konfigurieren.</p></div><span className="serverCount">{modules.length} MODULE</span></div>
@@ -210,6 +209,5 @@ export default function ServerManagement(){
     </div>
    </div>}
   </section>
-  <footer className="publicFooter"><b>MoonBot</b><span>Serververwaltung</span><a href="/impressum">Impressum</a></footer>
  </main>;
 }
