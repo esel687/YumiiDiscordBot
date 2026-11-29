@@ -1092,3 +1092,8 @@ input,select,textarea{font-size:16px}
 .publicNav .moonLanguageButton{min-height:38px;padding:8px 11px;border-radius:10px;font-size:11px}
 .publicNav .moonLanguageMenu{top:calc(100% + 9px);bottom:auto;right:0}
 @media(max-width:640px){.publicNav .moonLanguageButton{padding:7px 8px;gap:5px;font-size:10px}.publicNav .moonLanguageButton>span:nth-child(2){max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+/* Shared site footer across all routes */
+.siteFooter{width:min(calc(100% - 48px),1160px);margin:0 auto;padding:24px 0 30px;flex-wrap:wrap}
+.siteFooter a{margin-left:auto}
+@media(max-width:640px){.siteFooter{gap:12px}.siteFooter span{width:100%;order:3}.siteFooter a{margin-left:0}}
