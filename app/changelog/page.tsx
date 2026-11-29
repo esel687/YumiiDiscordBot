@@ -83,10 +83,6 @@ const updates = [
 export default function ChangelogPage() {
   return (
     <main className="changelogShell">
-      <header className="changelogHeader">
-        <Link href="/" className="changelogBack"><ArrowLeft size={16}/> Zur Startseite</Link>
-        <span className="changelogBrand">Moon<span>Bot</span></span>
-      </header>
       <section className="changelogHero">
         <div className="changelogEyebrow"><Smartphone size={15}/> MOONBOT UPDATES</div>
         <h1>Was gibt’s Neues?</h1>
@@ -105,7 +101,6 @@ export default function ChangelogPage() {
           </article>;
         })}
       </section>
-      <footer className="changelogFooter"><span>MoonBot · Einfach verwalten. Gemeinsam besser.</span><Link href="/datenschutz">Datenschutz</Link><Link href="/impressum">Impressum</Link></footer>
     </main>
   );
 }
