@@ -105,15 +105,6 @@ export default function Dashboard() {
 
   return (
     <main className="dashboardShell">
-      <header className="dashboardTop">
-        <a className="brand" href="/">
-          <span className="brandIcon"><Bot /></span>
-          <span>Moon<span className="accent">Bot</span></span>
-        </a>
-        <div className="dashboardTopRight">
-          <AccountMenu userId={user.id} username={user.username} displayName={user.global_name} avatar={user.avatar} />
-        </div>
-      </header>
 
       <section className="dashboardIntro">
         <a className="backLink" href="/"><ArrowLeft size={15} /> Zur Startseite</a>
@@ -162,9 +153,6 @@ export default function Dashboard() {
         )}
       </section>
 
-      <footer className="publicFooter">
-        <b>MoonBot</b><span>Deine Server. Deine Einstellungen.</span><a href="/changelog">Changelog</a><a href="/impressum">Impressum</a>
-      </footer>
     </main>
   );
 }
