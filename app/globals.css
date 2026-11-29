@@ -1097,3 +1097,39 @@ input,select,textarea{font-size:16px}
 .siteFooter{width:min(calc(100% - 48px),1160px);margin:0 auto;padding:24px 0 30px;flex-wrap:wrap}
 .siteFooter a{margin-left:auto}
 @media(max-width:640px){.siteFooter{gap:12px}.siteFooter span{width:100%;order:3}.siteFooter a{margin-left:0}}
+
+
+/* Refined compact top navigation */
+.publicNav{min-height:70px!important;height:70px!important;gap:10px!important;padding-left:clamp(14px,2.7vw,32px)!important;padding-right:clamp(14px,2.7vw,32px)!important}
+.publicNav>.publicMenuToggle{width:40px!important;height:40px!important;flex-basis:40px!important;border-radius:10px!important}
+.publicNav>.brand .brandIcon{width:34px!important;height:34px!important;flex-basis:34px!important}
+.publicNav>.brand{gap:8px!important;font-size:19px!important}
+.publicNav>.publicActions{gap:8px!important}
+.publicNav .moonLanguageButton{min-height:34px!important;padding:6px 9px!important;gap:6px!important;border-radius:9px!important;font-size:10px!important}
+.publicNav .moonLanguageButton>span:nth-child(2){max-width:76px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.publicNav .accountMenuTrigger{gap:7px!important;padding:4px 8px 4px 4px!important;font-size:12px!important;max-width:112px!important}
+.publicNav .accountMenuTrigger>span{max-width:68px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.publicNav .accountMenuTrigger .accountAvatar{width:28px!important;height:28px!important}
+.publicNav .publicActions>.login{gap:6px!important;padding:8px 10px!important;border-radius:9px!important;font-size:11px!important;white-space:nowrap!important}
+@media(max-width:900px){
+ .publicNav{gap:7px!important;padding-left:12px!important;padding-right:12px!important}
+ .publicNav>.brand{left:46%!important}
+ .publicNav>.brand .brandIcon{width:30px!important;height:30px!important;flex-basis:30px!important}
+ .publicNav>.brand>span:last-child{font-size:16px!important}
+ .publicNav>.publicActions{gap:5px!important}
+ .publicNav .accountMenuTrigger{max-width:92px!important}
+ .publicNav .accountMenuTrigger>span{max-width:48px!important}
+ .publicNav .moonLanguageButton{padding:6px 7px!important}
+ .publicNav .publicActions>.login{padding:7px 8px!important;font-size:10px!important}
+}
+@media(max-width:640px){
+ .publicNav{height:62px!important;min-height:62px!important;padding:7px 10px!important}
+ .publicNav>.publicMenuToggle{width:36px!important;height:36px!important;flex-basis:36px!important}
+ .publicNav>.brand{left:43%!important;max-width:calc(100% - 190px)!important}
+ .publicNav>.publicActions{gap:4px!important}
+ .publicNav .moonLanguageButton{min-height:32px!important;padding:5px 6px!important;font-size:9px!important}
+ .publicNav .accountMenuTrigger{max-width:42px!important;padding:4px!important}
+ .publicNav .accountMenuTrigger>span{display:none!important}
+ .publicNav .accountMenuTrigger .accountAvatar{width:26px!important;height:26px!important}
+ .publicNav .publicActions>.login{padding:7px 8px!important;font-size:10px!important}
+}
