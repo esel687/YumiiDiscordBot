@@ -5,7 +5,6 @@ import {
   Bot, ArrowLeft, ArrowRight, LockKeyhole, ShieldCheck, Plus,
   CheckCircle2, RefreshCw
 } from "lucide-react";
-import AccountMenu from "../../components/AccountMenu";
 
 type Guild = { id: string; name: string; icon: string | null; owner: boolean };
 type User = { id: string; username: string; global_name: string | null; avatar: string | null; guilds: Guild[] };
