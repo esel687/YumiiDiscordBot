@@ -29,7 +29,6 @@ export default function StatusPage() {
   const online = data.status === "online";
   const title = online ? "MoonBot ist online" : data.status === "unknown" ? "Status nicht verfügbar" : "MoonBot ist derzeit offline";
   return <main className="statusPageShell">
-    <header className="statusPageHeader"><Link href="/" className="statusBack"><ArrowLeft size={16}/> Zur Startseite</Link><span>Moon<span>Bot</span></span></header>
     <section className="statusPageContent">
       <div className="statusEyebrow"><Activity size={15}/> SYSTEMSTATUS</div>
       <h1>MoonBot Status</h1>
