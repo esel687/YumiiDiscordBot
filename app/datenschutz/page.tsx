@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+export const metadata = { title: "Datenschutzerklärung | MoonBot", description: "Informationen zur Verarbeitung personenbezogener Daten bei der Nutzung der MoonBot-Website, des Dashboards und des Discord-Bots." };
+
 const p = { color: "#cbd5e1", lineHeight: 1.8 };
 const h = { color: "#f8fafc", fontSize: 19, marginBottom: 10 };
 const section = { marginTop: 28 };
