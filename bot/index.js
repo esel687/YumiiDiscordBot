@@ -461,13 +461,13 @@ client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
   const removed = oldMember.roles.cache.filter(role => !newMember.roles.cache.has(role.id));
   if (added.size) changes.push("Hinzugefügt: " + added.map(role => role.name).join(", "));
   if (removed.size) changes.push("Entfernt: " + removed.map(role => role.name).join(", "));
-  if (changes.length) await sendServerLog(newMember.guild, settings, "Mitglied aktualisiert", `Mitglied: ${newMember.user.tag} (${newMember.id})\\n${changes.join("\\n")}`);
+  if (changes.length) await sendServerLog(newMember.guild, settings, "Mitglied aktualisiert", `Mitglied: ${newMember.user.tag} (${newMember.id})\n${changes.join("\n")}`);
 });
 
 client.on(Events.GuildBanAdd, async ban => {
   const settings = getGuildSettings(ban.guild.id);
   if (settings.logs?.bans === false) return;
-  await sendServerLog(ban.guild, settings, "Mitglied gebannt", `${ban.user.tag} (${ban.user.id}) wurde gebannt.\\nGrund: ${ban.reason || "Kein Grund angegeben"}`);
+  await sendServerLog(ban.guild, settings, "Mitglied gebannt", `${ban.user.tag} (${ban.user.id}) wurde gebannt.\nGrund: ${ban.reason || "Kein Grund angegeben"}`);
 });
 
 client.on(Events.GuildBanRemove, async ban => {
@@ -495,7 +495,7 @@ client.on(Events.ChannelUpdate, async (oldChannel, newChannel) => {
   const changes = [];
   if (oldChannel.name !== newChannel.name) changes.push(`Name: ${oldChannel.name} → ${newChannel.name}`);
   if ("topic" in oldChannel && "topic" in newChannel && oldChannel.topic !== newChannel.topic) changes.push("Thema geändert");
-  if (changes.length) await sendServerLog(newChannel.guild, settings, "Kanal bearbeitet", `Kanal: <#${newChannel.id}>\\n${changes.join("\\n")}`);
+  if (changes.length) await sendServerLog(newChannel.guild, settings, "Kanal bearbeitet", `Kanal: <#${newChannel.id}>\n${changes.join("\n")}`);
 });
 
 client.on(Events.GuildRoleCreate, async role => {
@@ -514,7 +514,7 @@ client.on(Events.GuildRoleUpdate, async (oldRole, newRole) => {
   const changes = [];
   if (oldRole.name !== newRole.name) changes.push(`Name: ${oldRole.name} → ${newRole.name}`);
   if (oldRole.hexColor !== newRole.hexColor) changes.push("Farbe geändert");
-  if (changes.length) await sendServerLog(newRole.guild, settings, "Rolle bearbeitet", `Rolle: ${newRole.name} (${newRole.id})\\n${changes.join("\\n")}`);
+  if (changes.length) await sendServerLog(newRole.guild, settings, "Rolle bearbeitet", `Rolle: ${newRole.name} (${newRole.id})\n${changes.join("\n")}`);
 });
 
 client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
@@ -527,7 +527,8 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
     await sendServerLog(guild, settings, "Sprachkanal geändert", `${member?.user?.tag || "Unbekannt"}: ${from} → ${to}`);
   }
 });
-\nclient.on(Events.MessageReactionAdd, async (reaction, user) => {
+
+client.on(Events.MessageReactionAdd, async (reaction, user) => {
   if (user.bot) return;
   if (reaction.partial) await reaction.fetch().catch(() => null);
   const message = reaction.message;
