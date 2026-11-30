@@ -1135,3 +1135,155 @@ input,select,textarea{font-size:16px}
 }
 
 .ticket-log-options{grid-column:1/-1;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}.ticket-log-options>strong{display:block;margin-bottom:4px}.ticket-log-options>p{margin:0 0 12px;color:var(--muted);font-size:13px}.ticket-log-options .ticket-check{margin:10px 0}
+
+
+/* Mobile-only landing page cleanup (desktop remains unchanged) */
+@media(max-width:640px){
+  .publicNav{
+    position:relative!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    height:62px!important;
+    min-height:62px!important;
+    padding:7px 10px!important;
+    gap:7px!important;
+    flex-wrap:nowrap!important;
+  }
+  .publicNav>.publicMenuToggle{
+    position:relative!important;
+    order:0!important;
+    flex:0 0 36px!important;
+    width:36px!important;
+    height:36px!important;
+    margin:0!important;
+  }
+  .publicNav>.brand{
+    position:absolute!important;
+    left:50%!important;
+    top:50%!important;
+    transform:translate(-50%,-50%)!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:38px!important;
+    max-width:38px!important;
+    min-width:38px!important;
+    padding:0!important;
+    margin:0!important;
+    overflow:visible!important;
+    z-index:2!important;
+  }
+  .publicNav>.brand .brandIcon{
+    display:block!important;
+    width:34px!important;
+    height:34px!important;
+    flex:0 0 34px!important;
+  }
+  .publicNav>.brand>span:last-child{display:none!important}
+  .publicNav>.publicActions{
+    position:relative!important;
+    z-index:3!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    flex:0 1 auto!important;
+    min-width:0!important;
+    margin:0 0 0 auto!important;
+    gap:6px!important;
+    flex-wrap:nowrap!important;
+  }
+  .publicNav .moonLanguage{position:relative!important;inset:auto!important;flex:0 0 40px!important}
+  .publicNav .moonLanguageButton{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:40px!important;
+    min-width:40px!important;
+    height:36px!important;
+    min-height:36px!important;
+    padding:5px!important;
+    gap:0!important;
+    overflow:hidden!important;
+  }
+  .publicNav .moonLanguageButton>span:first-of-type{
+    display:block!important;
+    width:20px!important;
+    max-width:20px!important;
+    overflow:hidden!important;
+    white-space:nowrap!important;
+    font-size:12px!important;
+  }
+  .publicNav .moonLanguageButton>span:last-child{display:none!important}
+  .publicNav .publicActions>.login{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:40px!important;
+    min-width:40px!important;
+    height:36px!important;
+    padding:0!important;
+    overflow:hidden!important;
+    font-size:0!important;
+    gap:0!important;
+  }
+  .publicNav .publicActions>.login svg{width:18px!important;height:18px!important;flex:none!important}
+  .publicHero{
+    display:block!important;
+    width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:18px 0 26px!important;
+    padding:27px 19px 31px!important;
+    border-radius:18px!important;
+  }
+  .publicHero .eyebrow{font-size:9px!important;letter-spacing:1.1px!important}
+  .publicHero h1{
+    position:relative!important;
+    z-index:2!important;
+    max-width:100%!important;
+    margin:17px 0 12px!important;
+    font-size:clamp(28px,7.5vw,36px)!important;
+    line-height:1.13!important;
+    overflow-wrap:anywhere!important;
+  }
+  .publicHero>p{
+    position:relative!important;
+    z-index:2!important;
+    max-width:100%!important;
+    margin:0!important;
+    font-size:13px!important;
+    line-height:1.6!important;
+  }
+  .publicHeroActions{
+    position:relative!important;
+    z-index:3!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    flex-wrap:wrap!important;
+    gap:13px!important;
+    margin-top:22px!important;
+  }
+  .publicHeroActions .heroCta{margin:0!important;padding:11px 13px!important;font-size:11px!important}
+  .publicSecondary{font-size:12px!important}
+  .publicOrb{
+    top:auto!important;
+    right:12px!important;
+    bottom:12px!important;
+    width:92px!important;
+    height:92px!important;
+    transform:none!important;
+    opacity:.12!important;
+    pointer-events:none!important;
+  }
+}
+@media(max-width:380px){
+  .publicNav{padding-left:8px!important;padding-right:8px!important;gap:5px!important}
+  .publicNav>.publicMenuToggle{width:34px!important;height:34px!important;flex-basis:34px!important}
+  .publicNav>.brand .brandIcon{width:31px!important;height:31px!important;flex-basis:31px!important}
+  .publicNav .moonLanguage{flex-basis:36px!important}
+  .publicNav .moonLanguageButton{width:36px!important;min-width:36px!important}
+  .publicNav .publicActions>.login{width:36px!important;min-width:36px!important}
+  .publicHero{padding-left:16px!important;padding-right:16px!important}
+}
