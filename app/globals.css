@@ -1133,3 +1133,5 @@ input,select,textarea{font-size:16px}
  .publicNav .accountMenuTrigger .accountAvatar{width:26px!important;height:26px!important}
  .publicNav .publicActions>.login{padding:7px 8px!important;font-size:10px!important}
 }
+
+.ticket-log-options{grid-column:1/-1;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}.ticket-log-options>strong{display:block;margin-bottom:4px}.ticket-log-options>p{margin:0 0 12px;color:var(--muted);font-size:13px}.ticket-log-options .ticket-check{margin:10px 0}
