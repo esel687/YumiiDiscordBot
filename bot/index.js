@@ -67,7 +67,8 @@ const client = new Client({
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildMessageReactions,
-    GatewayIntentBits.GuildVoiceStates
+    GatewayIntentBits.GuildVoiceStates,
+    GatewayIntentBits.GuildModeration
   ],
   partials: [require("discord.js").Partials.Message, require("discord.js").Partials.Channel, require("discord.js").Partials.Reaction]
 });
@@ -111,7 +112,7 @@ async function moderateText(text, threshold = 0.82) {
 }
 
 async function sendModerationLog(guild, settings, message, reason) {
-  const logId = settings.automod?.logChannelId;
+  const logId = moduleEnabled(settings, "logs") && settings.logs?.moderation ? settings.logs.channelId : settings.automod?.logChannelId;
   if (!logId) return;
   const channel = await guild.channels.fetch(logId).catch(() => null);
   if (!channel?.isTextBased()) return;
@@ -242,6 +243,7 @@ client.on(Events.MessageCreate, async message => {
     recentMessages.set(key, recent);
     if (recent.length > config.antiSpam.maxMessages) {
       await message.delete().catch(() => {});
+      if (config.logs?.moderation !== false) await sendServerLog(message.guild, config, "Anti Spam – Nachricht entfernt", `Mitglied: ${message.author.tag} (${message.author.id})\\nKanal: <#${message.channelId}>\\nGrund: Zu viele Nachrichten innerhalb von ${config.antiSpam.intervalSeconds} Sekunden.`);
       if (config.antiSpam.action !== "delete") {
         const warning = await message.channel.send({ content: `<@${message.author.id}> Bitte sende nicht so viele Nachrichten hintereinander.`, allowedMentions: { users: [message.author.id] } }).catch(() => null);
         if (warning) setTimeout(() => warning.delete().catch(() => {}), 7000);
@@ -278,6 +280,7 @@ client.on(Events.MessageCreate, async message => {
   });
   if (moduleEnabled(config, "antiLinks") && hasBlockedLink && message.channelId !== config.antiLinks.allowedChannelId) {
     await message.delete().catch(() => {});
+    if (config.logs?.moderation !== false) await sendServerLog(message.guild, config, "Anti Links – Nachricht entfernt", `Mitglied: ${message.author.tag} (${message.author.id})\\nKanal: <#${message.channelId}>\\nGrund: Nicht freigegebener Link.`);
     if (config.antiLinks.action !== "delete") {
       const warning = await message.channel.send({ content: `<@${message.author.id}> Dieser Link ist auf dem Server nicht freigegeben.`, allowedMentions: { users: [message.author.id] } }).catch(() => null);
       if (warning) setTimeout(() => warning.delete().catch(() => {}), 7000);
@@ -447,7 +450,83 @@ client.on(Events.MessageUpdate, async (oldMessage, newMessage) => {
   await sendServerLog(newMessage.guild, settings, "Nachricht bearbeitet", `Autor: ${newMessage.author?.tag || "Unbekannt"}\nKanal: <#${newMessage.channelId}>\nVorher: ${(oldMessage.content || "Nicht verfügbar").slice(0, 1200)}\nNachher: ${(newMessage.content || "Nicht verfügbar").slice(0, 1200)}`);
 });
 
-client.on(Events.MessageReactionAdd, async (reaction, user) => {
+
+client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
+  const settings = getGuildSettings(newMember.guild.id);
+  if (settings.logs?.memberUpdate === false || !moduleEnabled(settings, "logs")) return;
+  const changes = [];
+  if (oldMember.nickname !== newMember.nickname) changes.push(`Nickname: ${oldMember.nickname || oldMember.user.username} → ${newMember.nickname || newMember.user.username}`);
+  const added = newMember.roles.cache.filter(role => !oldMember.roles.cache.has(role.id));
+  const removed = oldMember.roles.cache.filter(role => !newMember.roles.cache.has(role.id));
+  if (added.size) changes.push("Hinzugefügt: " + added.map(role => role.name).join(", "));
+  if (removed.size) changes.push("Entfernt: " + removed.map(role => role.name).join(", "));
+  if (changes.length) await sendServerLog(newMember.guild, settings, "Mitglied aktualisiert", `Mitglied: ${newMember.user.tag} (${newMember.id})\\n${changes.join("\\n")}`);
+});
+
+client.on(Events.GuildBanAdd, async ban => {
+  const settings = getGuildSettings(ban.guild.id);
+  if (settings.logs?.bans === false) return;
+  await sendServerLog(ban.guild, settings, "Mitglied gebannt", `${ban.user.tag} (${ban.user.id}) wurde gebannt.\\nGrund: ${ban.reason || "Kein Grund angegeben"}`);
+});
+
+client.on(Events.GuildBanRemove, async ban => {
+  const settings = getGuildSettings(ban.guild.id);
+  if (settings.logs?.bans === false) return;
+  await sendServerLog(ban.guild, settings, "Mitglied entbannt", `${ban.user.tag} (${ban.user.id}) wurde entbannt.`);
+});
+
+client.on(Events.ChannelCreate, async channel => {
+  if (!channel.guild) return;
+  const settings = getGuildSettings(channel.guild.id);
+  if (settings.logs?.channels === false) return;
+  await sendServerLog(channel.guild, settings, "Kanal erstellt", `Kanal: ${channel.name} (${channel.id})`);
+});
+client.on(Events.ChannelDelete, async channel => {
+  if (!channel.guild) return;
+  const settings = getGuildSettings(channel.guild.id);
+  if (settings.logs?.channels === false) return;
+  await sendServerLog(channel.guild, settings, "Kanal gelöscht", `Kanal: ${channel.name} (${channel.id})`);
+});
+client.on(Events.ChannelUpdate, async (oldChannel, newChannel) => {
+  if (!newChannel.guild) return;
+  const settings = getGuildSettings(newChannel.guild.id);
+  if (settings.logs?.channels === false) return;
+  const changes = [];
+  if (oldChannel.name !== newChannel.name) changes.push(`Name: ${oldChannel.name} → ${newChannel.name}`);
+  if ("topic" in oldChannel && "topic" in newChannel && oldChannel.topic !== newChannel.topic) changes.push("Thema geändert");
+  if (changes.length) await sendServerLog(newChannel.guild, settings, "Kanal bearbeitet", `Kanal: <#${newChannel.id}>\\n${changes.join("\\n")}`);
+});
+
+client.on(Events.GuildRoleCreate, async role => {
+  const settings = getGuildSettings(role.guild.id);
+  if (settings.logs?.roles === false) return;
+  await sendServerLog(role.guild, settings, "Rolle erstellt", `Rolle: ${role.name} (${role.id})`);
+});
+client.on(Events.GuildRoleDelete, async role => {
+  const settings = getGuildSettings(role.guild.id);
+  if (settings.logs?.roles === false) return;
+  await sendServerLog(role.guild, settings, "Rolle gelöscht", `Rolle: ${role.name} (${role.id})`);
+});
+client.on(Events.GuildRoleUpdate, async (oldRole, newRole) => {
+  const settings = getGuildSettings(newRole.guild.id);
+  if (settings.logs?.roles === false) return;
+  const changes = [];
+  if (oldRole.name !== newRole.name) changes.push(`Name: ${oldRole.name} → ${newRole.name}`);
+  if (oldRole.hexColor !== newRole.hexColor) changes.push("Farbe geändert");
+  if (changes.length) await sendServerLog(newRole.guild, settings, "Rolle bearbeitet", `Rolle: ${newRole.name} (${newRole.id})\\n${changes.join("\\n")}`);
+});
+
+client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
+  const guild = newState.guild || oldState.guild;
+  const settings = getGuildSettings(guild.id);
+  if (settings.logs?.voice === true && (oldState.channelId !== newState.channelId)) {
+    const member = newState.member || oldState.member;
+    const from = oldState.channelId ? `<#${oldState.channelId}>` : "Keinem Sprachkanal";
+    const to = newState.channelId ? `<#${newState.channelId}>` : "Keinem Sprachkanal";
+    await sendServerLog(guild, settings, "Sprachkanal geändert", `${member?.user?.tag || "Unbekannt"}: ${from} → ${to}`);
+  }
+});
+\nclient.on(Events.MessageReactionAdd, async (reaction, user) => {
   if (user.bot) return;
   if (reaction.partial) await reaction.fetch().catch(() => null);
   const message = reaction.message;
