@@ -20,7 +20,7 @@ if (!clientId) {
   process.exit(1);
 }
 
-const modules = ["welcome", "tickets", "autorole", "selfroles", "automod", "antiSpam", "antiLinks", "giveaways", "voiceMaster"];
+const modules = ["welcome", "tickets", "autorole", "selfroles", "automod", "antiSpam", "antiLinks", "logs", "giveaways", "voiceMaster"];
 const moduleLabels = {
   welcome: "Willkommensnachrichten",
   tickets: "Ticketsystem",
@@ -29,6 +29,7 @@ const moduleLabels = {
   automod: "KI-Auto-Mod",
   antiSpam: "Anti Spam",
   antiLinks: "Anti Links",
+  logs: "Logs",
   giveaways: "Giveaways",
   voiceMaster: "Temp Voice"
 };
