@@ -25,7 +25,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
         <a className="publicNavButton" href="/status" onClick={() => setNavOpen(false)}>Status</a>
       </nav>
       <div className="publicActions"><LanguageTools />
-        {loading ? <span>Lädt …</span> : user ? <><AccountMenu userId={user.id} username={user.username} displayName={user.global_name} avatar={user.avatar} /><a className="login" href="/dashboard">Dashboard <ArrowRight size={15} /></a></> : <a className="login" href="/api/auth/discord"><LockKeyhole size={15} /> Discord Login</a>}
+        {loading ? <span>Lädt …</span> : user ? <><AccountMenu userId={user.id} username={user.username} displayName={user.global_name} avatar={user.avatar} /><a className="login" href="/dashboard">Dashboard <ArrowRight size={15} /></a></> : <a className="login" href="/api/auth/discord" aria-label="Mit Discord anmelden" title="Mit Discord anmelden"><LockKeyhole size={15} /> Discord Login</a>}
       </div>
     </header>
     {children}
