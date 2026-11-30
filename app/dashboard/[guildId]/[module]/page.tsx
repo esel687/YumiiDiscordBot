@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { ArrowLeft, BookOpen, CheckCircle2, CirclePause, Save, LoaderCircle, Gift, Headphones, Bell, UserPlus, Users, ShieldCheck, Ban, Link2, Tags } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, CirclePause, Save, LoaderCircle, Gift, Headphones, Bell, UserPlus, Users, ShieldCheck, Ban, Link2, Tags, ClipboardList } from "lucide-react";
 
 const modules: Record<string, any> = {
  giveaways:{title:"Giveaways",description:"Veranstalte Gewinnspiele für deine Community.",icon:Gift,section:"Giveaway-Einstellungen",help:"Lege fest, in welchem Kanal MoonBot neue Gewinnspiele veröffentlichen soll."},
@@ -12,7 +12,8 @@ const modules: Record<string, any> = {
  selfroles:{title:"Self Roles",description:"Lass Mitglieder ihre Rollen selbst auswählen.",icon:Users,section:"Rollen-Auswahl",help:"Wähle den Kanal und die Rollen für dein Rollen-Panel."},
  automod:{title:"KI-Auto-Mod",description:"Erkenne problematische Nachrichten automatisch mit KI.",icon:ShieldCheck,section:"KI-Moderation",help:"Lege den Log-Kanal und die Moderationsaktion fest."},
  antiSpam:{title:"Anti Spam",description:"Erkenne und verhindere schnelles Zuspammen.",icon:Ban,section:"Spam-Erkennung",help:"Bestimme, wie viele Nachrichten innerhalb des Zeitfensters erlaubt sind."},
- antiLinks:{title:"Anti Links",description:"Begrenze unerwünschte Links auf deinem Server.",icon:Link2,section:"Link-Filter",help:"Erlaubte Domains bleiben verfügbar. Andere Links können gelöscht werden."}
+ antiLinks:{title:"Anti Links",description:"Begrenze unerwünschte Links auf deinem Server.",icon:Link2,section:"Link-Filter",help:"Erlaubte Domains bleiben verfügbar. Andere Links können gelöscht werden."},
+ logs:{title:"Logs",description:"Behalte Moderationsaktionen und wichtige Serverereignisse im Blick.",icon:ClipboardList,section:"Log-Einstellungen",help:"Wähle einen zentralen Kanal und aktiviere die Ereignisse, die MoonBot dort protokollieren soll."}
 };
 
 export default function ModuleDashboardPage(){
@@ -50,6 +51,23 @@ export default function ModuleDashboardPage(){
      {key==="selfroles"&&<>{channelField("Rollen-Auswahl-Kanal","channelId",textChannels,"Kanal auswählen …")}<label className="ticket-field"><span>Auswählbare Rollen</span><select multiple value={(value.roles||[]).map((r:any)=>typeof r==="string"?r:r.id)} onChange={e=>update({roles:Array.from(e.target.selectedOptions).map(o=>({id:o.value,label:roles.find(r=>r.id===o.value)?.name||"Rolle"}))})}>{roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select><small>Mehrfachauswahl mit STRG oder CMD.</small></label>{textField("Panel-Titel","panelTitle","Deine Rollen")}<label className="ticket-field"><span>Beschreibung</span><textarea rows={3} value={value.panelDescription||""} onChange={e=>update({panelDescription:e.target.value})}/></label></>}
      {key==="automod"&&<>{channelField("Moderations-Log-Kanal","logChannelId",textChannels,"Kein Log-Kanal")}<label className="ticket-field"><span>Aktion bei Beleidigungen</span><select value={value.action||"delete_warn"} onChange={e=>update({action:e.target.value})}><option value="delete_warn">Nachricht löschen und warnen</option><option value="delete">Nur Nachricht löschen</option><option value="delete_timeout">Nachricht löschen und Timeout verhängen</option></select></label>{value.action==="delete_timeout"&&numberField("Timeout-Dauer in Minuten","timeoutMinutes",10,1,40320)}<label className="ticket-field"><span>Erkennungs-Schwelle</span><select value={String(value.threshold??0.82)} onChange={e=>update({threshold:Number(e.target.value)})}><option value="0.65">Niedrig</option><option value="0.82">Normal</option><option value="0.92">Hoch</option></select></label><p className="ticket-help">Ein Timeout funktioniert nur, wenn MoonBot die Berechtigung „Mitglieder timeouten“ hat und seine höchste Rolle über der Rolle des Mitglieds steht. Discord erlaubt maximal 28 Tage.</p></>}
      {key==="antiSpam"&&<>{numberField("Maximale Nachrichten","maxMessages",5,2,15)}{numberField("Zeitfenster in Sekunden","intervalSeconds",6,2,30)}{actionField}</>}
+
+     {key==="logs"&&<>{channelField("Log-Kanal","channelId",textChannels,"Log-Kanal auswählen …")}
+      <div className="ticket-log-options"><strong>Zu protokollierende Ereignisse</strong><p>Diese Einstellungen gelten für den ausgewählten Log-Kanal.</p>
+       {[
+        ["moderation","Moderationsaktionen (KI-Auto-Mod, Anti Spam, Anti Links)"],
+        ["messageDelete","Gelöschte Nachrichten"],
+        ["messageEdit","Bearbeitete Nachrichten"],
+        ["memberJoin","Mitglieder-Beitritte"],
+        ["memberLeave","Mitglieder-Austritte"],
+        ["memberUpdate","Mitgliedsrollen und Nickname-Änderungen"],
+        ["bans","Banns und Entbannungen"],
+        ["channels","Erstellte, gelöschte und bearbeitete Kanäle"],
+        ["roles","Erstellte, gelöschte und bearbeitete Rollen"],
+        ["voice","Sprachkanal-Beitritte und -Wechsel"]
+       ].map(([name,label])=><label className="ticket-check" key={name}><input type="checkbox" checked={value[name]!==false} onChange={e=>update({[name]:e.target.checked})}/>{label}</label>)}
+      </div>
+     </>}
      {key==="antiLinks"&&<><label className="ticket-field"><span>Erlaubte Domains</span><textarea rows={5} placeholder={"youtube.com\ndiscord.com\ntwitch.tv"} value={(value.allowedDomains||[]).join("\n")} onChange={e=>update({allowedDomains:e.target.value.split(/\r?\n/).map((d:string)=>d.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").split(/[\s/:?#]/)[0]).filter(Boolean)})}/><small>Eine Domain pro Zeile, maximal 100 Domains.</small></label>{channelField("Ausnahme-Kanal (Links immer erlaubt)","allowedChannelId",textChannels,"Keine Ausnahme")}{actionField}</>}
     </div>
     <div className="ticket-editor-actions"><button className="ticket-button ticket-button-primary" disabled={saving} onClick={save}><Save size={16}/>{saving?"Speichert …":"Änderungen speichern"}</button></div>
