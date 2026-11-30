@@ -23,7 +23,8 @@ function defaults() {
     voiceMaster: { enabled: false, joinChannelId: "", categoryId: "", nameTemplate: "Raum von {username}", userLimit: 0 },
     antiSpam: { enabled: false, maxMessages: 5, intervalSeconds: 6, action: "delete_warn" },
     antiLinks: { enabled: false, allowedChannelId: "", allowedDomains: [], action: "delete_warn" },
-    giveaways: { enabled: false, channelId: "" }
+    giveaways: { enabled: false, channelId: "" },
+    logs: { enabled: false, channelId: "", moderation: true, messageDelete: true, messageEdit: true, memberJoin: true, memberLeave: true, memberUpdate: true, bans: true, channels: true, roles: true, voice: false }
   };
 }
 function normalizeSettings(input) {
@@ -97,6 +98,20 @@ function normalizeSettings(input) {
     giveaways: {
       enabled: value.giveaways?.enabled === true,
       channelId: stringValue(value.giveaways?.channelId, 24)
+    },
+    logs: {
+      enabled: value.logs?.enabled === true || value.logs === true,
+      channelId: stringValue(value.logs?.channelId, 24),
+      moderation: value.logs?.moderation !== false,
+      messageDelete: value.logs?.messageDelete !== false,
+      messageEdit: value.logs?.messageEdit !== false,
+      memberJoin: value.logs?.memberJoin !== false,
+      memberLeave: value.logs?.memberLeave !== false,
+      memberUpdate: value.logs?.memberUpdate !== false,
+      bans: value.logs?.bans !== false,
+      channels: value.logs?.channels !== false,
+      roles: value.logs?.roles !== false,
+      voice: value.logs?.voice === true
     }
   };
 }
@@ -111,7 +126,7 @@ function setGuildSettings(guildId, settings) {
 }
 function setGuildModule(guildId, moduleName, enabled) {
   const current = getGuildSettings(guildId);
-  if (!["welcome", "tickets", "autorole", "rolePrefix", "selfroles", "automod", "voiceMaster", "antiSpam", "antiLinks", "giveaways"].includes(moduleName)) throw new Error("Unknown module");
+  if (!["welcome", "tickets", "autorole", "rolePrefix", "selfroles", "automod", "voiceMaster", "antiSpam", "antiLinks", "giveaways", "logs"].includes(moduleName)) throw new Error("Unknown module");
   current[moduleName].enabled = enabled;
   return setGuildSettings(guildId, current);
 }
