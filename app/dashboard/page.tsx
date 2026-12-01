@@ -110,7 +110,7 @@ export default function Dashboard() {
         <a className="backLink" href="/"><ArrowLeft size={15} /> Zur Startseite</a>
         <div className="eyebrow"><ShieldCheck size={14} /> DEINE COMMUNITYS</div>
         <h1>Dein Dashboard</h1>
-        <p>Hier kannst du MoonBot ausschließlich auf Servern einstellen, deren Besitzer du bist.</p>
+        <p>Hier kannst du LunovaBot ausschließlich auf Servern einstellen, deren Besitzer du bist.</p>
       </section>
 
       {botGuildsError && (
@@ -122,8 +122,8 @@ export default function Dashboard() {
       <section className="dashboardServers">
         <div className="sectionHead">
           <div>
-            <h2><CheckCircle2 size={18} /> MoonBot ist bereits auf dem Server</h2>
-            <p>{installedGuilds.length} Server mit installiertem MoonBot</p>
+            <h2><CheckCircle2 size={18} /> LunovaBot ist bereits auf dem Server</h2>
+            <p>{installedGuilds.length} Server mit installiertem LunovaBot</p>
           </div>
           <span className="serverCount">{installedGuilds.length} SERVER</span>
         </div>
@@ -132,15 +132,15 @@ export default function Dashboard() {
             {installedGuilds.map(guild => <ServerCard key={guild.id} guild={guild} installed />)}
           </div>
         ) : (
-          <div className="emptyServers">MoonBot ist noch auf keinem deiner verwaltbaren Server installiert.</div>
+          <div className="emptyServers">LunovaBot ist noch auf keinem deiner verwaltbaren Server installiert.</div>
         )}
       </section>
 
       <section className="dashboardServers">
         <div className="sectionHead">
           <div>
-            <h2><Plus size={18} /> MoonBot hinzufügen</h2>
-            <p>{addableGuilds.length} weitere Server, deren Besitzer du bist und auf denen du MoonBot installieren kannst</p>
+            <h2><Plus size={18} /> LunovaBot hinzufügen</h2>
+            <p>{addableGuilds.length} weitere Server, deren Besitzer du bist und auf denen du LunovaBot installieren kannst</p>
           </div>
           <span className="serverCount">{addableGuilds.length} SERVER</span>
         </div>
@@ -149,7 +149,7 @@ export default function Dashboard() {
             {addableGuilds.map(guild => <ServerCard key={guild.id} guild={guild} installed={false} />)}
           </div>
         ) : (
-          <div className="emptyServers">Alle Server, auf denen du MoonBot hinzufügen kannst, haben den Bot bereits installiert.</div>
+          <div className="emptyServers">Alle Server, auf denen du LunovaBot hinzufügen kannst, haben den Bot bereits installiert.</div>
         )}
       </section>
 
