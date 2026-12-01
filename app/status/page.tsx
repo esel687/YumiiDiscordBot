@@ -27,12 +27,12 @@ export default function StatusPage() {
     return () => window.clearInterval(timer);
   }, []);
   const online = data.status === "online";
-  const title = online ? "MoonBot ist online" : data.status === "unknown" ? "Status nicht verfügbar" : "MoonBot ist derzeit offline";
+  const title = online ? "LunovaBot ist online" : data.status === "unknown" ? "Status nicht verfügbar" : "LunovaBot ist derzeit offline";
   return <main className="statusPageShell">
     <section className="statusPageContent">
       <div className="statusEyebrow"><Activity size={15}/> SYSTEMSTATUS</div>
-      <h1>MoonBot Status</h1>
-      <p className="statusIntro">Hier siehst du, ob der MoonBot-Dienst aktuell erreichbar ist.</p>
+      <h1>LunovaBot Status</h1>
+      <p className="statusIntro">Hier siehst du, ob der LunovaBot-Dienst aktuell erreichbar ist.</p>
       <article className={`statusMainCard ${online ? "isOnline" : data.status === "offline" ? "isOffline" : ""}`}>
         <div className="statusSignal">{online ? <CheckCircle2 size={30}/> : <CircleAlert size={30}/>}</div>
         <div><h2>{loading ? "Status wird geprüft …" : title}</h2><p>{data.message || (online ? "Der Bot antwortet auf die Statusabfrage." : "Die Verbindung zum Bot konnte nicht bestätigt werden.")}</p></div>
