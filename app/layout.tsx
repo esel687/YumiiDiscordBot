@@ -5,20 +5,20 @@ import SiteChrome from "../components/SiteChrome";
 export const metadata: Metadata = {
   metadataBase: new URL("https://moon-bot.vercel.app"),
   title: {
-    default: "MoonBot – Discord-Bot für deine Community",
-    template: "%s | MoonBot",
+    default: "LunovaBot – Discord-Bot für deine Community",
+    template: "%s | LunovaBot",
   },
-  description: "MoonBot unterstützt dich bei Moderation, Tickets, Rollen und der Verwaltung deiner Discord-Community.",
+  description: "LunovaBot unterstützt dich bei Moderation, Tickets, Rollen und der Verwaltung deiner Discord-Community.",
   openGraph: {
     type: "website",
-    siteName: "MoonBot",
-    title: "MoonBot – Discord-Bot für deine Community",
+    siteName: "LunovaBot",
+    title: "LunovaBot – Discord-Bot für deine Community",
     description: "Moderation, Tickets, Rollen und Community-Verwaltung für deinen Discord-Server.",
     url: "https://moon-bot.vercel.app",
   },
   twitter: {
     card: "summary",
-    title: "MoonBot – Discord-Bot für deine Community",
+    title: "LunovaBot – Discord-Bot für deine Community",
     description: "Moderation, Tickets, Rollen und Community-Verwaltung für deinen Discord-Server.",
   },
 };
