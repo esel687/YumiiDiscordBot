@@ -76,7 +76,7 @@ export default function TicketMessagePreview({ panel, serverName, guildId, onTes
       {kind==="category" && <select className="ticket-preview-select" value={categoryId} onChange={e=>setCategoryId(e.target.value)}><option value="">Kategorie wählen …</option>{customCategories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}
       {kind!=="panel" && category?.formQuestions?.length ? <label className="ticket-preview-answer-toggle"><input type="checkbox" checked={withAnswers} onChange={e=>setWithAnswers(e.target.checked)}/> Mit Formular-Antworten</label> : null}
       <div className="ticket-preview-discord">
-        <div className="ticket-preview-author"><div className="ticket-preview-avatar">M</div><strong>MoonBot</strong><span>BOT</span><time>Heute um 12:00 Uhr</time></div>
+        <div className="ticket-preview-author"><div className="ticket-preview-avatar">M</div><strong>LunovaBot</strong><span>BOT</span><time>Heute um 12:00 Uhr</time></div>
         <div className="ticket-preview-embed"><div className="ticket-preview-embed-content">
           {title && <strong className="ticket-preview-title"><Markdown value={title}/></strong>}
           {description && <Markdown value={description}/>}
