@@ -5,6 +5,51 @@ import { ArrowLeft, CheckCircle2, Globe2, LayoutDashboard, Smartphone, UserRound
 
 const updates = [
   {
+    date: "1. Dezember 2026",
+    title: "LunovaBot – neues Branding",
+    tag: "Update",
+    icon: Wrench,
+    items: [
+      "Die Website wurde von MoonBot in LunovaBot umbenannt.",
+      "Seitentitel, Beschriftungen und Website-Texte wurden an den neuen Namen angepasst."
+    ]
+  },
+  {
+    date: "30. November 2026",
+    title: "Zentrales Log-Modul veröffentlicht",
+    tag: "Neue Funktion",
+    icon: ShieldCheck,
+    items: [
+      "Ein zentrales Logs-Modul wurde in die Servernavigation aufgenommen.",
+      "Für das Modul gibt es jetzt eine eigene Konfigurationsseite.",
+      "Die Moduleinstellungen werden gespeichert.",
+      "Moderationsaktionen und Serverereignisse können zentral protokolliert werden."
+    ]
+  },
+  {
+    date: "30. November 2026",
+    title: "Mobile Darstellung verbessert",
+    tag: "Verbesserung",
+    icon: Smartphone,
+    items: [
+      "Das Layout der mobilen Startseite wurde korrigiert und überarbeitet.",
+      "Die kompakte Discord-Anmeldung auf Smartphones wurde barriereärmer beschriftet."
+    ]
+  },
+  {
+    date: "29. November 2026",
+    title: "Navigation und Seitenlayout bereinigt",
+    tag: "Fehlerbehebung",
+    icon: LayoutDashboard,
+    items: [
+      "Doppelte Navigationsleisten und Footer auf mehreren Seiten wurden entfernt.",
+      "Eine doppelte Navigation auf der Statusseite wurde beseitigt.",
+      "Der orangefarbene Hinweis auf der Datenschutzseite wurde entfernt.",
+      "Seitentitel und Seitenbeschreibungen werden für die Unterseiten gezielter gesetzt."
+    ]
+  },
+
+  {
     date: "22. November 2026",
     title: "Sicherheitsmenü erweitert",
     tag: "Neue Funktionen",
