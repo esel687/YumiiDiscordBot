@@ -53,13 +53,13 @@ export default function ServerManagement(){
  }catch(e:any){setPanelNotice(e.message||"Ticket-Panel konnte nicht veröffentlicht werden.");}finally{setPublishingPanel(false);}};
  if(loading)return <main className="dashboardShell"><p className="moduleNotice">Server wird geladen …</p></main>;
  if(!user||!guild)return <main className="dashboardShell"><a className="backLink" href="/dashboard"><ArrowLeft size={15}/> Zur Serverübersicht</a><section className="emptyServers">Dieser Server ist nicht in deiner Sitzung enthalten. <a href="/api/auth/discord">Erneut mit Discord anmelden</a>.</section></main>;
- if(!guild.owner)return <main className="dashboardShell"><a className="backLink" href="/dashboard"><ArrowLeft size={15}/> Zur Serverübersicht</a><section className="emptyServers"><h2>Nur für Serverbesitzer</h2><p>Die MoonBot-Einstellungen können ausschließlich vom Besitzer dieses Discord-Servers geöffnet und geändert werden.</p></section></main>;
+ if(!guild.owner)return <main className="dashboardShell"><a className="backLink" href="/dashboard"><ArrowLeft size={15}/> Zur Serverübersicht</a><section className="emptyServers"><h2>Nur für Serverbesitzer</h2><p>Die LunovaBot-Einstellungen können ausschließlich vom Besitzer dieses Discord-Servers geöffnet und geändert werden.</p></section></main>;
  return <main className="dashboardShell">
   <section className="dashboardIntro"><a className="backLink" href="/dashboard"><ArrowLeft size={15}/> Alle Server</a><div className="selectedServerHero"><span className="serverAvatar">{guild.icon?<img src={"https://cdn.discordapp.com/icons/"+guild.id+"/"+guild.icon+".png?size=96"} alt=""/>:guild.name.slice(0,1).toUpperCase()}</span><div><div className="eyebrow">SERVERVERWALTUNG</div><h1>{guild.name}</h1><p>Wähle Kanäle und Rollen direkt aus deinem Discord-Server aus.</p></div></div></section>
   <section className="manageSection">
    <div className="sectionHead"><div><h2>Serververwaltung</h2><p>Wähle links ein Modul aus, um es zu konfigurieren.</p></div><span className="serverCount">{modules.length} MODULE</span></div>
    {error&&<div className="moduleNotice" role="alert">{error}</div>}
-   {resourceError&&<div className="moduleNotice resourceNotice"><div>{resourceError}</div><button onClick={loadResources} disabled={refreshing}><RefreshCw size={14}/> Erneut laden</button><small>MoonBot muss online sein und Zugriff auf die Serverkanäle und Rollen haben.</small></div>}
+   {resourceError&&<div className="moduleNotice resourceNotice"><div>{resourceError}</div><button onClick={loadResources} disabled={refreshing}><RefreshCw size={14}/> Erneut laden</button><small>LunovaBot muss online sein und Zugriff auf die Serverkanäle und Rollen haben.</small></div>}
    {!resources&&!resourceError&&<div className="moduleNotice">Lade Kanäle und Rollen von Discord …</div>}
    {!settings&&!error&&<div className="moduleNotice">Lade Servereinstellungen …</div>}
    {settings&&<div className="moduleWorkspace">
@@ -80,7 +80,7 @@ export default function ServerManagement(){
        <label className="discordPickerLabel">Beschreibung<textarea className="moduleTextInput" rows={3} value={value.panelDescription??""} maxLength={1000} onChange={e=>update(m.key,{panelDescription:e.target.value})}/></label>
        <label className="discordPickerLabel">Button-Beschriftung<input className="moduleTextInput" value={value.buttonLabel??"Ticket erstellen"} maxLength={80} onChange={e=>update(m.key,{buttonLabel:e.target.value})}/></label>
        <label className="discordPickerLabel">Embed-Farbe<input type="color" className="moduleTextInput" value={value.color??"#22d3ee"} onChange={e=>update(m.key,{color:e.target.value})}/></label>
-       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>MoonBot</b><small> BOT</small><div className="discordEmbed" style={{borderLeftColor:value.color||"#22d3ee"}}><strong>{value.panelTitle||"Support benötigt?"}</strong><p>{value.panelDescription||"Klicke auf die Schaltfläche, um ein privates Support-Ticket zu erstellen."}</p><span className="discordFakeButton">🎫 {value.buttonLabel||"Ticket erstellen"}</span></div></div></div></div>
+       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>LunovaBot</b><small> BOT</small><div className="discordEmbed" style={{borderLeftColor:value.color||"#22d3ee"}}><strong>{value.panelTitle||"Support benötigt?"}</strong><p>{value.panelDescription||"Klicke auf die Schaltfläche, um ein privates Support-Ticket zu erstellen."}</p><span className="discordFakeButton">🎫 {value.buttonLabel||"Ticket erstellen"}</span></div></div></div></div>
        <div className="moduleActionRow"><button className="heroCta" onClick={publishTicketPanel} disabled={publishingPanel||saving||!value.enabled||!value.panelChannelId}><Send size={16}/>{publishingPanel?"Wird veröffentlicht …":"Ticket-Panel in Discord veröffentlichen"}</button>{panelNotice&&<p className="moduleNotice" role="status">{panelNotice}</p>}</div>
       </div>}
       {m.key==="welcome"&&<div className="moduleFields">
@@ -89,7 +89,7 @@ export default function ServerManagement(){
        <label className="discordPickerLabel">Embed-Titel<input className="moduleTextInput" value={value.title??""} maxLength={100} onChange={e=>update(m.key,{title:e.target.value})}/></label>
        <label className="discordPickerLabel">Embed-Farbe<input type="color" className="moduleTextInput" value={value.color??"#22d3ee"} onChange={e=>update(m.key,{color:e.target.value})}/></label>
        <label className="discordPickerLabel"><span><input type="checkbox" checked={value.mentionUser!==false} onChange={e=>update(m.key,{mentionUser:e.target.checked})}/> Mitglied erwähnen</span></label>
-       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>MoonBot</b><small> BOT</small><div className="discordEmbed" style={{borderLeftColor:value.color||"#22d3ee"}}>{value.title&&<strong>{value.title}</strong>}<p>{(value.message||"Willkommen {user} auf {server}!").replaceAll("{user}","@NeuesMitglied").replaceAll("{username}","NeuesMitglied").replaceAll("{server}",guild.name)}</p></div></div></div></div>
+       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>LunovaBot</b><small> BOT</small><div className="discordEmbed" style={{borderLeftColor:value.color||"#22d3ee"}}>{value.title&&<strong>{value.title}</strong>}<p>{(value.message||"Willkommen {user} auf {server}!").replaceAll("{user}","@NeuesMitglied").replaceAll("{username}","NeuesMitglied").replaceAll("{server}",guild.name)}</p></div></div></div></div>
       </div>}
       {m.key==="autorole"&&<div className="moduleFields"><RolePicker label="Automatische Rolle" value={value.roleId} roles={roles} placeholder="Rolle auswählen …" onChange={id=>update(m.key,{roleId:id})}/></div>}
       {m.key==="selfroles"&&<div className="moduleFields">
@@ -98,19 +98,19 @@ export default function ServerManagement(){
        <label className="discordPickerLabel">Panel-Titel<input className="moduleTextInput" value={value.panelTitle??"Deine Rollen"} maxLength={100} onChange={e=>update(m.key,{panelTitle:e.target.value})}/></label>
        <label className="discordPickerLabel">Beschreibung<textarea className="moduleTextInput" rows={3} value={value.panelDescription??""} maxLength={1000} onChange={e=>update(m.key,{panelDescription:e.target.value})}/></label>
        <label className="discordPickerLabel">Auswahl-Platzhalter<input className="moduleTextInput" value={value.placeholder??"Wähle deine Rollen"} maxLength={100} onChange={e=>update(m.key,{placeholder:e.target.value})}/></label>
-       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>MoonBot</b><small> BOT</small><div className="discordEmbed"><strong>{value.panelTitle||"Deine Rollen"}</strong><p>{value.panelDescription||"Wähle die Rollen aus, die du haben möchtest."}</p><div className="discordFakeSelect">{(value.roles??[]).map((r:any)=><span key={r.id}>{r.label}</span>)}{!(value.roles??[]).length&&"Noch keine Rollen ausgewählt"}</div></div></div></div></div>
+       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>LunovaBot</b><small> BOT</small><div className="discordEmbed"><strong>{value.panelTitle||"Deine Rollen"}</strong><p>{value.panelDescription||"Wähle die Rollen aus, die du haben möchtest."}</p><div className="discordFakeSelect">{(value.roles??[]).map((r:any)=><span key={r.id}>{r.label}</span>)}{!(value.roles??[]).length&&"Noch keine Rollen ausgewählt"}</div></div></div></div></div>
       </div>}
       {m.key==="leave"&&<div className="moduleFields">
        <ChannelPicker label="Abschieds-Kanal" value={value.channelId} channels={textChannels} emptyLabel="Kanal auswählen …" onChange={id=>update(m.key,{channelId:id})}/>
        <label className="discordPickerLabel">Abschiedsnachricht<input className="moduleTextInput" value={value.message??""} maxLength={500} onChange={e=>update(m.key,{message:e.target.value})}/><small>Platzhalter: {"{user}"}, {"{username}"}, {"{server}"}</small></label>
-       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>MoonBot</b><small> BOT</small><p>{(value.message||"{username} hat den Server verlassen. Tschüss!").replaceAll("{user}","@Mitglied").replaceAll("{username}","Mitglied").replaceAll("{server}",guild.name)}</p></div></div></div>
+       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>LunovaBot</b><small> BOT</small><p>{(value.message||"{username} hat den Server verlassen. Tschüss!").replaceAll("{user}","@Mitglied").replaceAll("{username}","Mitglied").replaceAll("{server}",guild.name)}</p></div></div></div>
       </div>}
       {m.key==="suggestions"&&<div className="moduleFields">
        <ChannelPicker label="Vorschlags-Kanal" value={value.channelId} channels={textChannels} emptyLabel="Kanal auswählen …" onChange={id=>update(m.key,{channelId:id})}/>
        <ChannelPicker label="Team-/Review-Kanal (optional)" value={value.reviewChannelId} channels={textChannels} emptyLabel="Kein separater Kanal" onChange={id=>update(m.key,{reviewChannelId:id})}/>
        <label className="discordPickerLabel">Embed-Titel<input className="moduleTextInput" value={value.title??"Neuer Vorschlag"} maxLength={100} onChange={e=>update(m.key,{title:e.target.value})}/></label>
        <label className="discordPickerLabel">Embed-Farbe<input type="color" className="moduleTextInput" value={value.color??"#22d3ee"} onChange={e=>update(m.key,{color:e.target.value})}/></label>
-       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>MoonBot</b><small> BOT</small><div className="discordEmbed" style={{borderLeftColor:value.color||"#22d3ee"}}><strong>{value.title||"Neuer Vorschlag"}</strong><p>Hier steht der Vorschlag aus deiner Community.</p><span>👍 0　👎 0</span></div></div></div></div>
+       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>LunovaBot</b><small> BOT</small><div className="discordEmbed" style={{borderLeftColor:value.color||"#22d3ee"}}><strong>{value.title||"Neuer Vorschlag"}</strong><p>Hier steht der Vorschlag aus deiner Community.</p><span>👍 0　👎 0</span></div></div></div></div>
       </div>}
       {m.key==="starboard"&&<div className="moduleFields">
        <ChannelPicker label="Starboard-Kanal" value={value.channelId} channels={textChannels} emptyLabel="Kanal auswählen …" onChange={id=>update(m.key,{channelId:id})}/>
@@ -150,16 +150,16 @@ export default function ServerManagement(){
       {m.key==="counting"&&<div className="moduleFields">
        <ChannelPicker label="Zähl-Kanal" value={value.channelId} channels={textChannels} emptyLabel="Kanal auswählen …" onChange={id=>update(m.key,{channelId:id})}/>
        <label className="discordPickerLabel">Startzahl<input className="moduleTextInput" type="number" min="1" value={value.startNumber??1} onChange={e=>update(m.key,{startNumber:Number(e.target.value),lastNumber:0})}/></label>
-       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>MoonBot</b><small> BOT</small><p>🔢 Schreibe die Zahl {value.startNumber||1} als Nächstes.</p></div></div></div>
+       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>LunovaBot</b><small> BOT</small><p>🔢 Schreibe die Zahl {value.startNumber||1} als Nächstes.</p></div></div></div>
       </div>}
       {m.key==="polls"&&<div className="moduleFields">
        <ChannelPicker label="Umfragen-Kanal" value={value.channelId} channels={textChannels} emptyLabel="Aktuellen Kanal verwenden" onChange={id=>update(m.key,{channelId:id})}/>
-       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>MoonBot</b><small> BOT</small><div className="discordEmbed"><strong>📊 Umfrage</strong><p>Soll dieses Feature hinzugefügt werden?</p><p>👍 Ja　👎 Nein</p></div></div></div></div>
+       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>LunovaBot</b><small> BOT</small><div className="discordEmbed"><strong>📊 Umfrage</strong><p>Soll dieses Feature hinzugefügt werden?</p><p>👍 Ja　👎 Nein</p></div></div></div></div>
        <small>Erstellen mit <code>/moonbot poll</code>.</small>
       </div>}
       {m.key==="giveaways"&&<div className="moduleFields">
        <ChannelPicker label="Giveaway-Kanal" value={value.channelId} channels={textChannels} emptyLabel="Aktuellen Kanal verwenden" onChange={id=>update(m.key,{channelId:id})}/>
-       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>MoonBot</b><small> BOT</small><div className="discordEmbed"><strong>🎉 Giveaway</strong><p>Gewinn: Beispielpreis</p><p>Reagiere mit 🎉, um teilzunehmen!</p></div></div></div></div>
+       <div className="discordPreview"><div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div><div className="discordPreviewMessage"><div className="discordPreviewAvatar">M</div><div><b>LunovaBot</b><small> BOT</small><div className="discordEmbed"><strong>🎉 Giveaway</strong><p>Gewinn: Beispielpreis</p><p>Reagiere mit 🎉, um teilzunehmen!</p></div></div></div></div>
        <small>Starten mit <code>/moonbot giveaway</code>. Die Laufzeit wird beim Start angegeben.</small>
       </div>}
 
@@ -206,7 +206,7 @@ export default function ServerManagement(){
       </div>}
       </div>
      </article>;})}
-     <div className="manageSaveRow"><p><b>Fast geschafft!</b><br/>Deine Änderungen gelten nur für {guild.name}. Klicke auf Speichern, damit MoonBot sie übernimmt.</p><button className="heroCta" onClick={save} disabled={saving}><Save size={16}/>{saving?"Speichert …":"Änderungen speichern"}</button></div>
+     <div className="manageSaveRow"><p><b>Fast geschafft!</b><br/>Deine Änderungen gelten nur für {guild.name}. Klicke auf Speichern, damit LunovaBot sie übernimmt.</p><button className="heroCta" onClick={save} disabled={saving}><Save size={16}/>{saving?"Speichert …":"Änderungen speichern"}</button></div>
     </div>
    </div>}
   </section>
