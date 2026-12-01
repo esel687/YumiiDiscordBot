@@ -5,7 +5,7 @@ export default function NotFound() {
         <p style={{ color: "#f0abfc", fontWeight: 700 }}>FEHLER 404</p>
         <h1 style={{ margin: "0 0 12px", fontSize: 26 }}>Diese Seite gibt es nicht.</h1>
         <p style={{ color: "#c3adcf", lineHeight: 1.6 }}>Der Link ist möglicherweise falsch oder die Seite wurde verschoben.</p>
-        <a href="/" style={{ display: "inline-block", marginTop: 18, padding: "11px 16px", border: "1px solid #d946ef", borderRadius: 9, background: "#641b78", color: "white", textDecoration: "none" }}>Zur MoonBot-Startseite</a>
+        <a href="/" style={{ display: "inline-block", marginTop: 18, padding: "11px 16px", border: "1px solid #d946ef", borderRadius: 9, background: "#641b78", color: "white", textDecoration: "none" }}>Zur LunovaBot-Startseite</a>
       </section>
     </main>
   );
