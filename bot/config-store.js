@@ -20,6 +20,7 @@ function defaults() {
     rolePrefix: { enabled: false, mappings: [] },
     selfroles: { enabled: false, channelId: "", roles: [], panelTitle: "Deine Rollen", panelDescription: "Wähle die Rollen aus, die du haben möchtest. Entferne die Auswahl, um eine Rolle wieder abzugeben.", placeholder: "Wähle deine Rollen" },
     automod: { enabled: false, logChannelId: "", threshold: 0.82, action: "delete_warn" },
+    aiChat: { enabled: false, systemPrompt: "Du bist LunovaBot AI, ein freundlicher und hilfreicher KI-Assistent auf Discord. Antworte auf Deutsch, sofern die Person keine andere Sprache nutzt. Bleibe respektvoll und fasse dich klar." },
     voiceMaster: { enabled: false, joinChannelId: "", categoryId: "", nameTemplate: "Raum von {username}", userLimit: 0 },
     antiSpam: { enabled: false, maxMessages: 5, intervalSeconds: 6, action: "delete_warn" },
     antiLinks: { enabled: false, allowedChannelId: "", allowedDomains: [], action: "delete_warn" },
@@ -63,6 +64,10 @@ function normalizeSettings(input) {
       panelTitle: stringValue(value.selfroles?.panelTitle, 100) || base.selfroles.panelTitle,
       panelDescription: stringValue(value.selfroles?.panelDescription, 1000) || base.selfroles.panelDescription,
       placeholder: stringValue(value.selfroles?.placeholder, 100) || base.selfroles.placeholder
+    },
+    aiChat: {
+      enabled: value.aiChat?.enabled === true,
+      systemPrompt: typeof value.aiChat?.systemPrompt === "string" ? value.aiChat.systemPrompt.trim().slice(0, 1500) : base.aiChat.systemPrompt
     },
     automod: {
       enabled: value.automod?.enabled === true || value.automod === true,
@@ -126,7 +131,7 @@ function setGuildSettings(guildId, settings) {
 }
 function setGuildModule(guildId, moduleName, enabled) {
   const current = getGuildSettings(guildId);
-  if (!["welcome", "tickets", "autorole", "rolePrefix", "selfroles", "automod", "voiceMaster", "antiSpam", "antiLinks", "giveaways", "logs"].includes(moduleName)) throw new Error("Unknown module");
+  if (!["welcome", "tickets", "autorole", "rolePrefix", "selfroles", "automod", "aiChat", "voiceMaster", "antiSpam", "antiLinks", "giveaways", "logs"].includes(moduleName)) throw new Error("Unknown module");
   current[moduleName].enabled = enabled;
   return setGuildSettings(guildId, current);
 }
