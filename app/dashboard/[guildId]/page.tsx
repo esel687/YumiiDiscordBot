@@ -21,7 +21,6 @@ const modules=[
   {key:"antiSpam",name:"Anti Spam",category:"Sicherheit",icon:Ban,desc:"Wofür: Schnelles Zuspammen von Textkanälen verhindern. Kann: eine festgelegte Nachrichtenanzahl innerhalb eines Zeitfensters erkennen und Nachrichten löschen sowie warnen."},
   {key:"antiLinks",name:"Anti Links",category:"Sicherheit",icon:Link2,desc:"Wofür: Unerwünschte Links in der Community begrenzen. Kann: Links außerhalb des ausgewählten Ausnahme-Kanals erkennen und je nach Einstellung löschen und warnen."},
   {key:"logs",name:"Logs",category:"Sicherheit",icon:ClipboardList,desc:"Zentrales Protokoll für Moderationsaktionen und wichtige Serverereignisse. Wähle einen Log-Kanal und bestimme, welche Ereignisse protokolliert werden."},
-  {key:"aiChat",name:"KI-Chat",category:"KI",icon:MessageSquare,desc:"Dein persönlicher KI-Assistent für Discord-Fragen, Community-Ideen und Hilfe bei der Serververwaltung."}
 ];
 function ChannelPicker({label,value,channels,emptyLabel,onChange}:{label:string;value:string;channels:DiscordChannel[];emptyLabel:string;onChange:(id:string)=>void}){
   return <label className="discordPickerLabel">{label}<span className="discordPicker"><Hash size={15}/><select value={value||""} onChange={e=>onChange(e.target.value)}><option value="">{emptyLabel}</option>{channels.map(channel=><option key={channel.id} value={channel.id}>#{channel.name}</option>)}</select><ChevronDown size={15}/></span></label>;
@@ -65,7 +64,7 @@ export default function ServerManagement(){
    {!settings&&!error&&<div className="moduleNotice">Lade Servereinstellungen …</div>}
    {settings&&<div className="moduleWorkspace">
     <aside className="moduleSidebar"><div className="moduleSidebarTitle">BOT-MODULE</div>
-     {modules.map((m,index)=>{const Icon=m.icon;const value=settings[m.key]??{};return <Fragment key={m.key}>{m.category&&(index===0||modules[index-1].category!==m.category)&&<div className="moduleSidebarTitle">{m.category}</div>}<button className={activeModule===m.key?"moduleNavItem active":"moduleNavItem"} onClick={()=>window.location.assign("/dashboard/"+guildId+"/"+(m.key==="tickets"?"ticket":m.key==="aiChat"?"ai-chat":m.key))}><Icon size={17}/><span>{m.name}</span><i className={value.enabled?"moduleStatus enabled":"moduleStatus"} /></button></Fragment>;})}
+     {modules.map((m,index)=>{const Icon=m.icon;const value=settings[m.key]??{};return <Fragment key={m.key}>{m.category&&(index===0||modules[index-1].category!==m.category)&&<div className="moduleSidebarTitle">{m.category}</div>}<button className={activeModule===m.key?"moduleNavItem active":"moduleNavItem"} onClick={()=>window.location.assign("/dashboard/"+guildId+"/"+(m.key==="tickets"?"ticket":m.key))}><Icon size={17}/><span>{m.name}</span><i className={value.enabled?"moduleStatus enabled":"moduleStatus"} /></button></Fragment>;})}
     </aside>
     <div className="moduleWorkspaceMain">
      {!activeModule&&<article className="moduleManagePanel"><div className="modulePanelHeader"><div><h2>Modul auswählen</h2><p>Wähle links ein Bot-Modul aus, um die Einstellungen zu öffnen.</p></div></div></article>}
