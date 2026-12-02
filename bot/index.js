@@ -731,7 +731,7 @@ client.on(Events.InteractionCreate, async interaction => {
   if (interaction.isChatInputCommand() && interaction.commandName === "ki") {
     const settings = getGuildSettings(interaction.guildId);
     if (!moduleEnabled(settings, "aiChat")) {
-      return interaction.reply({ content: "Der KI-Chat ist auf diesem Server noch nicht aktiviert. Bitte bitte eine Server-Administration, das Modul im Dashboard einzuschalten.", ephemeral: true });
+      return interaction.reply({ content: "Der KI-Chat ist auf diesem Server noch nicht aktiviert. Eine Person mit Server-Verwaltungsrechten kann ihn mit /moonbot module einschalten.", ephemeral: true });
     }
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) return interaction.reply({ content: "Der OpenAI-Key ist bei LunovaBot gerade nicht verfügbar. Bitte informiere die Server-Administration.", ephemeral: true });
