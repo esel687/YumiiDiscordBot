@@ -20,13 +20,14 @@ if (!clientId) {
   process.exit(1);
 }
 
-const modules = ["welcome", "tickets", "autorole", "selfroles", "automod", "antiSpam", "antiLinks", "logs", "giveaways", "voiceMaster"];
+const modules = ["welcome", "tickets", "autorole", "selfroles", "automod", "aiChat", "antiSpam", "antiLinks", "logs", "giveaways", "voiceMaster"];
 const moduleLabels = {
   welcome: "Willkommensnachrichten",
   tickets: "Ticketsystem",
   autorole: "Auto Role",
   selfroles: "Self Roles",
   automod: "KI-Auto-Mod",
+  aiChat: "KI-Chat",
   antiSpam: "Anti Spam",
   antiLinks: "Anti Links",
   logs: "Logs",
@@ -53,6 +54,11 @@ const commands = [
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .toJSON(),
   new SlashCommandBuilder()
+    .setName("ki")
+    .setDescription("Stelle LunovaBot AI eine Frage")
+    .addStringOption(option => option.setName("frage").setDescription("Deine Nachricht an die KI").setRequired(true).setMaxLength(1500))
+    .toJSON(),
+  new SlashCommandBuilder()
     .setName("giveaway")
     .setDescription("Startet ein Giveaway auf diesem Server")
     .addStringOption(option => option.setName("preis").setDescription("Was wird verlost?").setRequired(true).setMaxLength(150))
@@ -77,6 +83,7 @@ const client = new Client({
 const recentMessages = new Map();
 const countingLocks = new Set();
 const temporaryVoiceChannels = new Set();
+const aiChatHistory = new Map();
 
 function moduleEnabled(settings, name) {
   return name === "logs" ? settings.logs?.enabled === true || settings.logs === true : settings[name]?.enabled === true;
@@ -719,6 +726,49 @@ client.on(Events.InteractionCreate, async interaction => {
     await interaction.editReply("Ticket wird geschlossen.");
     setTimeout(() => interaction.channel.delete("MoonBot Ticket geschlossen").catch(error => console.error("Ticket-Kanal konnte nicht gelöscht werden:", error)), 5000);
     return;
+  }
+
+  if (interaction.isChatInputCommand() && interaction.commandName === "ki") {
+    const settings = getGuildSettings(interaction.guildId);
+    if (!moduleEnabled(settings, "aiChat")) {
+      return interaction.reply({ content: "Der KI-Chat ist auf diesem Server noch nicht aktiviert. Bitte bitte eine Server-Administration, das Modul im Dashboard einzuschalten.", ephemeral: true });
+    }
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) return interaction.reply({ content: "Der OpenAI-Key ist bei LunovaBot gerade nicht verfügbar. Bitte informiere die Server-Administration.", ephemeral: true });
+    const question = interaction.options.getString("frage", true).trim();
+    if (!question) return interaction.reply({ content: "Bitte gib eine Frage ein.", ephemeral: true });
+    await interaction.deferReply();
+    const historyKey = interaction.guildId + ":" + interaction.user.id;
+    const history = aiChatHistory.get(historyKey) || [];
+    const systemPrompt = settings.aiChat?.systemPrompt || "Du bist LunovaBot AI, ein freundlicher und hilfreicher KI-Assistent auf Discord. Antworte auf Deutsch, sofern die Person keine andere Sprache nutzt.";
+    try {
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: process.env.OPENAI_CHAT_MODEL || "gpt-4o-mini",
+          messages: [{ role: "system", content: systemPrompt }, ...history, { role: "user", content: question }],
+          max_tokens: 700,
+          temperature: 0.7
+        }),
+        signal: AbortSignal.timeout(25000)
+      });
+      if (!response.ok) {
+        const errorBody = await response.text().catch(() => "");
+        console.error("OpenAI chat request failed:", response.status, errorBody.slice(0, 500));
+        return interaction.editReply("Die KI konnte gerade nicht antworten. Bitte versuche es gleich erneut.");
+      }
+      const data = await response.json();
+      const answer = data.choices?.[0]?.message?.content?.trim();
+      if (!answer) return interaction.editReply("Die KI hat leider keine Antwort zurückgegeben.");
+      const nextHistory = [...history, { role: "user", content: question }, { role: "assistant", content: answer }].slice(-10);
+      aiChatHistory.set(historyKey, nextHistory);
+      if (aiChatHistory.size > 500) aiChatHistory.delete(aiChatHistory.keys().next().value);
+      return interaction.editReply({ content: answer.slice(0, 1950), allowedMentions: { parse: [] } });
+    } catch (error) {
+      console.error("LunovaBot AI chat error:", error);
+      return interaction.editReply("Beim Verbinden mit der KI ist ein Fehler aufgetreten. Bitte versuche es später erneut.");
+    }
   }
 
   if (interaction.isChatInputCommand() && ["moonbot", "giveaway"].includes(interaction.commandName)) {
