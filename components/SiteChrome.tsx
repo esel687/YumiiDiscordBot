@@ -16,7 +16,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
   }, []);
   return <>
     <header className="publicNav">
-      <a className="brand" href="/"><span className="brandIcon"><img src="/moonbot-logo.svg" alt="LunovaBot Logo" /></span><span>Moon<span className="accent">Bot</span></span></a>
+      <a className="brand" href="/"><span className="brandIcon"><img src="/moonbot-logo.svg" alt="LunovaBot Logo" /></span><span>Lunova<span className="accent">Bot</span></span></a>
       <button className="publicMenuToggle" type="button" aria-label={navOpen ? "Menü schließen" : "Menü öffnen"} aria-expanded={navOpen} aria-controls="public-main-menu" onClick={() => setNavOpen(value => !value)}>{navOpen ? <X size={21} /> : <Menu size={21} />}</button>
       <nav id="public-main-menu" className={navOpen ? "publicMenu isOpen" : "publicMenu"} aria-label="Hauptnavigation">
         <a className="publicNavButton" href="/#features" onClick={() => setNavOpen(false)}>Funktionen</a>
