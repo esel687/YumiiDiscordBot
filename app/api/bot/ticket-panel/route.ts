@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
   const guildId = request.nextUrl.searchParams.get("guildId");
   const guilds = Array.isArray(session?.guilds) ? session.guilds : [];
   if (!session || !guildId || !/^\d{17,20}$/.test(guildId) || !guilds.some(guild => guild.id === guildId && guild.owner === true)) {
-    return NextResponse.json({ error: "Nur der Serverbesitzer darf MoonBot einstellen." }, { status: 403 });
+    return NextResponse.json({ error: "Nur der Serverbesitzer darf LunovaBot einstellen." }, { status: 403 });
   }
   const base = process.env.MOONBOT_API_URL?.replace(/\/$/, "");
   const secret = process.env.MOONBOT_API_SECRET;
@@ -24,6 +24,6 @@ export async function POST(request: NextRequest) {
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch {
-    return NextResponse.json({ error: "MoonBot-Botserver ist nicht erreichbar." }, { status: 503 });
+    return NextResponse.json({ error: "LunovaBot-Botserver ist nicht erreichbar." }, { status: 503 });
   }
 }
