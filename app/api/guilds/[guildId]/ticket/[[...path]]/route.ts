@@ -54,7 +54,7 @@ async function forward(request: NextRequest, context: RouteContext) {
     const data = await response.json().catch(() => ({ ok: false, error: "Der Bot hat eine ungültige Antwort gesendet." }));
     return NextResponse.json(data, { status: response.status });
   } catch {
-    return NextResponse.json({ ok: false, error: "Der MoonBot-Botserver ist nicht erreichbar." }, { status: 503 });
+    return NextResponse.json({ ok: false, error: "Der LunovaBot-Botserver ist nicht erreichbar." }, { status: 503 });
   }
 }
 
