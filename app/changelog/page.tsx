@@ -10,7 +10,7 @@ const updates = [
     tag: "Update",
     icon: Wrench,
     items: [
-      "Die Website wurde von MoonBot in LunovaBot umbenannt.",
+      "Die Website trägt jetzt überall den Namen LunovaBot.",
       "Seitentitel, Beschriftungen und Website-Texte wurden an den neuen Namen angepasst."
     ]
   },
