@@ -1326,3 +1326,20 @@ input,select,textarea{font-size:16px}
 .ai-chat-spin{animation:ai-chat-rotate 1s linear infinite}
 @keyframes ai-chat-rotate{to{transform:rotate(360deg)}}
 @media(max-width:650px){.ai-chat-header{align-items:flex-start;flex-wrap:wrap}.ai-chat-header h1{font-size:25px}.ai-chat-clear{margin-left:auto}.ai-chat-messages{min-height:360px;max-height:55vh;padding:15px}.ai-chat-suggestions{grid-template-columns:1fr}.ai-chat-suggestions button{min-height:0}.ai-chat-composer{margin:0 10px;padding:8px}.ai-chat-footnote{line-height:1.5}.ai-chat-secure{font-size:10px}}
+
+
+/* LunovaBot wordmark remains visible on compact mobile headers */
+@media(max-width:640px){
+  .publicNav>.brand{
+    width:auto!important;
+    min-width:0!important;
+    max-width:calc(100% - 150px)!important;
+    gap:7px!important;
+  }
+  .publicNav>.brand>span:last-child{
+    display:inline!important;
+    font-size:14px!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+  }
+}
