@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Bug, CheckCircle2, LoaderCircle, LockKeyhole, Send } from "lucide-react";
 
 export default function BugReportPage() {
@@ -12,10 +12,9 @@ export default function BugReportPage() {
   const [ticketNumber, setTicketNumber] = useState<number | null>(null);
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
 
-  useState(() => {
+  useEffect(() => {
     fetch("/api/auth/me", { cache: "no-store" }).then(r => r.json()).then(data => setLoggedIn(Boolean(data.user?.id))).catch(() => setLoggedIn(false));
-    return undefined;
-  });
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
