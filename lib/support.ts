@@ -71,6 +71,7 @@ export async function getSupportStaff(identity: SessionIdentity): Promise<StaffA
   }
 
   const botToken = process.env.DISCORD_TOKEN;
+  let roleSyncUnavailable = false;
   if (botToken) {
     const memberResponse = await fetch(
       `https://discord.com/api/v10/guilds/${SUPPORT_GUILD_ID}/members/${identity.id}`,
@@ -105,7 +106,9 @@ export async function getSupportStaff(identity: SessionIdentity): Promise<StaffA
           return rows?.[0] ?? null;
         }
       }
-    } else if (![401, 403, 404].includes(memberResponse.status)) {
+    } else if ([401, 403].includes(memberResponse.status)) {
+      roleSyncUnavailable = true;
+    } else if (memberResponse.status !== 404) {
       throw new Error("DISCORD_ROLE_SYNC_FAILED");
     }
   }
@@ -114,8 +117,8 @@ export async function getSupportStaff(identity: SessionIdentity): Promise<StaffA
     `support_staff?select=discord_user_id,username,display_name,staff_role,active,protected,source&discord_user_id=eq.${identity.id}&limit=1`,
   );
   const row = existing?.[0] as (StaffAccess & { source?: string }) | undefined;
-  if (row?.active && row.source === "manual") return row;
-  if (row?.active && row.source === "discord_role") {
+  if (row?.active && (row.source === "manual" || (roleSyncUnavailable && row.source === "discord_role"))) return row;
+  if (row?.active && row.source === "discord_role" && !roleSyncUnavailable) {
     await supportDb("support_staff?discord_user_id=eq." + identity.id, {
       method: "PATCH",
       prefer: "return=minimal",
