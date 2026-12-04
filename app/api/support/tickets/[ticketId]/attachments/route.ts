@@ -20,7 +20,8 @@ export async function POST(request: NextRequest, context: Context) {
       `support_tickets?select=id,requester_discord_id,status&id=eq.${ticketId}&limit=1`,
     );
     const ticket = tickets[0];
-    if (!ticket || (!staff && ticket.requester_discord_id !== session.id)) return jsonError("Ticket nicht gefunden.", 404);\n    if (["closed","resolved"].includes(ticket.status)) return jsonError("An geschlossene Tickets können keine Dateien angehängt werden.", 409);
+    if (!ticket || (!staff && ticket.requester_discord_id !== session.id)) return jsonError("Ticket nicht gefunden.", 404);
+    if (["closed","resolved"].includes(ticket.status)) return jsonError("An geschlossene Tickets können keine Dateien angehängt werden.", 409);
 
     const form = await request.formData();
     const file = form.get("file");
@@ -46,7 +47,9 @@ export async function POST(request: NextRequest, context: Context) {
         }],
       },
     );
-    const now = new Date().toISOString();\n    await supportDb(`support_tickets?id=eq.${ticketId}`, { method: "PATCH", prefer: "return=minimal", body: { updated_at: now, last_message_at: now } });\n    await supportDb("support_audit_logs", {
+    const now = new Date().toISOString();
+    await supportDb(`support_tickets?id=eq.${ticketId}`, { method: "PATCH", prefer: "return=minimal", body: { updated_at: now, last_message_at: now } });
+    await supportDb("support_audit_logs", {
       method: "POST", prefer: "return=minimal",
       body: [{ ticket_id: ticketId, actor_discord_id: session.id, action: "attachment.uploaded", details: { file_name: safeName, file_size: file.size } }],
     });
