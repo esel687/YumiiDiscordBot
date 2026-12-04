@@ -23,6 +23,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
         <a className="publicNavButton" href="/#about" onClick={() => setNavOpen(false)}>Über LunovaBot</a>
         <a className="publicNavButton" href="/changelog" onClick={() => setNavOpen(false)}>Changelog</a>
         <a className="publicNavButton" href="/status" onClick={() => setNavOpen(false)}>Status</a>
+        <a className="publicNavButton" href="/support" onClick={() => setNavOpen(false)}>Support</a>
         <a className="publicNavButton bugReportNav" href="/bug-report" onClick={() => setNavOpen(false)}>Bug Report</a>
       </nav>
       <div className="publicActions"><LanguageTools />
