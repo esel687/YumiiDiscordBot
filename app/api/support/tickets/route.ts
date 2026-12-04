@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readSession } from "@/lib/session";
-import { displayName, getSupportStaff, jsonError, supportDb } from "@/lib/support";
+import { displayName, flushSupportNotifications, getSupportStaff, jsonError, supportDb } from "@/lib/support";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({ ok: true, ticket }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    await flushSupportNotifications(ticket.id).catch(error => console.error("Support DM dispatch failed:", error));\n    return NextResponse.json({ ok: true, ticket }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Support ticket creation failed:", error);
     const message = error instanceof Error && error.message === "SUPPORT_DATABASE_NOT_CONFIGURED"
