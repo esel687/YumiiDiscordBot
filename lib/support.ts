@@ -235,7 +235,7 @@ export async function createSupportAttachmentSignedUrl(storagePath: string) {
 
 export async function retryPendingSupportNotifications() {
   const rows = await supportDb<Array<{ ticket_id: string | null }>>(
-    `support_notification_queue?select=ticket_id&status=in.(pending,failed)&next_attempt_at=lte.${encodeURIComponent(new Date().toISOString())}&order=id.asc&limit=100`,
+    `support_notification_queue?select=ticket_id&status=in.(pending,failed,processing)&next_attempt_at=lte.${encodeURIComponent(new Date().toISOString())}&order=id.asc&limit=100`,
   );
   const ticketIds = [...new Set(rows.map(row => row.ticket_id).filter((id): id is string => Boolean(id)))];
   for (const ticketId of ticketIds) await flushSupportNotifications(ticketId);
