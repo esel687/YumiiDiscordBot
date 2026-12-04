@@ -51,7 +51,11 @@ export async function PATCH(request: NextRequest, context: Context) {
     }
     if (staff.staff_role !== "moderator" && ["low","normal","high","urgent"].includes(String(body.priority))) patch.priority = body.priority;
     if (body.assigned_to === null || body.assigned_to === "") patch.assigned_to = null;
-    else if (typeof body.assigned_to === "string" && /^\d{17,20}$/.test(body.assigned_to)) patch.assigned_to = body.assigned_to;
+    else if (typeof body.assigned_to === "string" && /^\d{17,20}$/.test(body.assigned_to)) {
+      const targetStaff = await supportDb<Array<{ discord_user_id: string }>>(`support_staff?select=discord_user_id&discord_user_id=eq.${body.assigned_to}&active=eq.true&limit=1`);
+      if (!targetStaff.length) return jsonError("Dieses Teammitglied ist nicht aktiv.", 400);
+      patch.assigned_to = body.assigned_to;
+    }
     if (!Object.keys(patch).length) return jsonError("Keine gültige Änderung angegeben.", 400);
     patch.updated_at = new Date().toISOString();
 
@@ -123,7 +127,8 @@ export async function POST(request: NextRequest, context: Context) {
         })),
       });
     }
-    await flushSupportNotifications(ticketId).catch(error => console.error("Support DM dispatch failed:", error));\n    return NextResponse.json({ ok: true, messageId });
+    await flushSupportNotifications(ticketId).catch(error => console.error("Support DM dispatch failed:", error));
+    return NextResponse.json({ ok: true, messageId });
   } catch (error) {
     console.error("Support message create failed:", error);
     return jsonError("Nachricht konnte nicht gesendet werden.", 503);
