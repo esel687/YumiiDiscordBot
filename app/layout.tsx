@@ -9,6 +9,11 @@ export const metadata: Metadata = {
     template: "%s | LunovaBot",
   },
   description: "LunovaBot unterstützt dich bei Moderation, Tickets, Rollen und der Verwaltung deiner Discord-Community.",
+  icons: {
+    icon: "/moonbot-logo.svg",
+    shortcut: "/moonbot-logo.svg",
+    apple: "/moonbot-logo.svg",
+  },
   openGraph: {
     type: "website",
     siteName: "LunovaBot",
