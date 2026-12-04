@@ -15,6 +15,7 @@ The bot also starts its private control API in the same process.
 - `DISCORD_CLIENT_ID`: Discord application ID
 - `MOONBOT_API_SECRET`: a long random secret shared with the Vercel dashboard
 - `MOONBOT_API_PORT`: the port allocated by the host (or use the host-provided `PORT`)
+- `SUPPORT_WEBHOOK_URL`: optional; defaults to the LunovaBot dashboard support endpoint
 - `OPENAI_API_KEY`: optional; required for AI-based moderation
 
 Do not put real secrets in GitHub. Set them in the hosting provider's environment-variable panel.
@@ -29,6 +30,8 @@ The control API must be reachable over HTTPS. Do not use a plain HTTP URL becaus
 Enable these privileged Gateway Intents for the bot:
 - Server Members Intent
 - Message Content Intent
+
+The bot also uses the non-privileged Direct Messages Gateway Intent to connect private DMs to Support Center tickets. Users can reply to a support DM directly; team members can reply with `/reply #1234 Deine Nachricht`.
 
 The bot needs these server permissions:
 - View Channels
