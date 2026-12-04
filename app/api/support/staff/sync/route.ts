@@ -44,7 +44,7 @@ export async function POST(_request: NextRequest) {
         if (!matching.length && id !== SUPPORT_OWNER_ID) continue;
         seen.add(id);
         const best = matching.sort((a,b)=>rank[b.role_key]-rank[a.role_key])[0];
-        const role = id === SUPPORT_OWNER_ID ? "owner" : best.role_key;
+        const role = id === SUPPORT_OWNER_ID ? "owner" : (best?.role_key || "moderator");
         await supportDb("support_staff?on_conflict=discord_user_id", {
           method: "POST",
           prefer: "resolution=merge-duplicates,return=minimal",
