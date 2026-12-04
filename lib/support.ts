@@ -105,7 +105,7 @@ export async function getSupportStaff(identity: SessionIdentity): Promise<StaffA
           return rows?.[0] ?? null;
         }
       }
-    } else if (memberResponse.status !== 404) {
+    } else if (![401, 403, 404].includes(memberResponse.status)) {
       throw new Error("DISCORD_ROLE_SYNC_FAILED");
     }
   }
@@ -135,4 +135,58 @@ export function isUuid(value: string) {
 
 export function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+export async function flushSupportNotifications(ticketId: string) {
+  const token = process.env.DISCORD_TOKEN;
+  if (!token) return;
+  const pending = await supportDb<Array<{ id: number; event_type: string; recipient_discord_id: string; payload: Record<string, unknown>; attempts: number }>>(
+    `support_notification_queue?select=id,event_type,recipient_discord_id,payload,attempts&ticket_id=eq.${ticketId}&status=in.(pending,failed)&next_attempt_at=lte.${encodeURIComponent(new Date().toISOString())}&order=id.asc&limit=20`,
+  );
+  for (const item of pending) {
+    try {
+      const ticketRows = await supportDb<Array<{ ticket_number: number; subject: string }>>(
+        `support_tickets?select=ticket_number,subject&id=eq.${ticketId}&limit=1`,
+      );
+      const ticket = ticketRows[0];
+      if (!ticket) throw new Error("Ticket nicht gefunden");
+      const channelResponse = await fetch("https://discord.com/api/v10/users/@me/channels", {
+        method: "POST",
+        headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ recipient_id: item.recipient_discord_id }),
+        cache: "no-store",
+      });
+      if (!channelResponse.ok) throw new Error(`DM-Kanal konnte nicht erstellt werden (${channelResponse.status})`);
+      const channel = await channelResponse.json() as { id: string };
+      const isStaffNotification = item.event_type === "ticket.created" || item.event_type === "ticket.customer_reply";
+      const title = item.event_type === "ticket.created" ? "Neue Support-Anfrage" : item.event_type === "ticket.customer_reply" ? "Neue Antwort eines Nutzers" : "Neue Antwort im Support-Ticket";
+      const text = [
+        `**LunovaBot Support · ${title}**`,
+        `Ticket #${ticket.ticket_number}: ${ticket.subject}`,
+        isStaffNotification ? "Bitte öffne das Support-Center, um die Anfrage zu bearbeiten." : "Das Support-Team hat dir geantwortet.",
+        `https://moonbot-dashboard.vercel.app/support/${ticketId}`,
+      ].join("\\n");
+      const messageResponse = await fetch(`https://discord.com/api/v10/channels/${channel.id}/messages`, {
+        method: "POST",
+        headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ content: text }),
+        cache: "no-store",
+      });
+      if (!messageResponse.ok) throw new Error(`Discord-DM konnte nicht gesendet werden (${messageResponse.status})`);
+      await supportDb(`support_notification_queue?id=eq.${item.id}`, {
+        method: "PATCH", prefer: "return=minimal",
+        body: { status: "sent", attempts: item.attempts + 1, sent_at: new Date().toISOString(), last_error: null },
+      });
+    } catch (error) {
+      await supportDb(`support_notification_queue?id=eq.${item.id}`, {
+        method: "PATCH", prefer: "return=minimal",
+        body: {
+          status: "failed",
+          attempts: item.attempts + 1,
+          next_attempt_at: new Date(Date.now() + Math.min(60, 2 ** Math.min(item.attempts, 5)) * 60_000).toISOString(),
+          last_error: error instanceof Error ? error.message.slice(0, 500) : "DM fehlgeschlagen",
+        },
+      }).catch(() => {});
+    }
+  }
 }
