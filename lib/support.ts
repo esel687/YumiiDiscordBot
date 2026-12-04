@@ -144,12 +144,12 @@ export async function flushSupportNotifications(ticketId: string) {
   const token = process.env.DISCORD_TOKEN;
   if (!token) return;
   const pending = await supportDb<Array<{ id: number; event_type: string; recipient_discord_id: string; payload: Record<string, unknown>; attempts: number }>>(
-    `support_notification_queue?select=id,event_type,recipient_discord_id,payload,attempts&ticket_id=eq.${ticketId}&status=in.(pending,failed)&next_attempt_at=lte.${encodeURIComponent(new Date().toISOString())}&order=id.asc&limit=20`,
+    `support_notification_queue?select=id,event_type,recipient_discord_id,payload,attempts&ticket_id=eq.${ticketId}&status=in.(pending,failed,processing)&next_attempt_at=lte.${encodeURIComponent(new Date().toISOString())}&order=id.asc&limit=20`,
   );
   for (const item of pending) {
     const claimed = await supportDb<Array<{ id:number }>>(
-      `support_notification_queue?id=eq.${item.id}&status=in.(pending,failed)&select=id`,
-      { method: "PATCH", prefer: "return=representation", body: { status: "processing" } },
+      `support_notification_queue?id=eq.${item.id}&status=in.(pending,failed,processing)&next_attempt_at=lte.${encodeURIComponent(new Date().toISOString())}&select=id`,
+      { method: "PATCH", prefer: "return=representation", body: { status: "processing", next_attempt_at: new Date(Date.now() + 60_000).toISOString() } },
     );
     if (!claimed.length) continue;
     try {
