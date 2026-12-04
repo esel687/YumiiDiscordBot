@@ -165,7 +165,7 @@ export async function flushSupportNotifications(ticketId: string) {
         `Ticket #${ticket.ticket_number}: ${ticket.subject}`,
         isStaffNotification ? "Bitte öffne das Support-Center, um die Anfrage zu bearbeiten." : "Das Support-Team hat dir geantwortet.",
         `https://moonbot-dashboard.vercel.app/support/${ticketId}`,
-      ].join("\\n");
+      ].join("\n");
       const messageResponse = await fetch(`https://discord.com/api/v10/channels/${channel.id}/messages`, {
         method: "POST",
         headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" },
