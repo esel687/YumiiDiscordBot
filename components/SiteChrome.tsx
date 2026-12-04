@@ -23,12 +23,13 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
         <a className="publicNavButton" href="/#about" onClick={() => setNavOpen(false)}>Über LunovaBot</a>
         <a className="publicNavButton" href="/changelog" onClick={() => setNavOpen(false)}>Changelog</a>
         <a className="publicNavButton" href="/status" onClick={() => setNavOpen(false)}>Status</a>
+        <a className="publicNavButton bugReportNav" href="/bug-report" onClick={() => setNavOpen(false)}>Bug Report</a>
       </nav>
       <div className="publicActions"><LanguageTools />
         {loading ? <span>Lädt …</span> : user ? <><AccountMenu userId={user.id} username={user.username} displayName={user.global_name} avatar={user.avatar} /><a className="login" href="/dashboard">Dashboard <ArrowRight size={15} /></a></> : <a className="login" href="/api/auth/discord" aria-label="Mit Discord anmelden" title="Mit Discord anmelden"><LockKeyhole size={15} /> Discord Login</a>}
       </div>
     </header>
     {children}
-    <footer className="publicFooter siteFooter"><b>LunovaBot</b><span>Einfach verwalten. Gemeinsam besser.</span><a href="/changelog">Changelog</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></footer>
+    <footer className="publicFooter siteFooter"><b>LunovaBot</b><span>Einfach verwalten. Gemeinsam besser.</span><a href="/changelog">Changelog</a><a href="/bug-report">Bug Report</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></footer>
   </>;
 }
