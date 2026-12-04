@@ -144,6 +144,11 @@ export async function flushSupportNotifications(ticketId: string) {
     `support_notification_queue?select=id,event_type,recipient_discord_id,payload,attempts&ticket_id=eq.${ticketId}&status=in.(pending,failed)&next_attempt_at=lte.${encodeURIComponent(new Date().toISOString())}&order=id.asc&limit=20`,
   );
   for (const item of pending) {
+    const claimed = await supportDb<Array<{ id:number }>>(
+      `support_notification_queue?id=eq.${item.id}&status=in.(pending,failed)&select=id`,
+      { method: "PATCH", prefer: "return=representation", body: { status: "processing" } },
+    );
+    if (!claimed.length) continue;
     try {
       const ticketRows = await supportDb<Array<{ ticket_number: number; subject: string }>>(
         `support_tickets?select=ticket_number,subject&id=eq.${ticketId}&limit=1`,
@@ -223,4 +228,13 @@ export async function createSupportAttachmentSignedUrl(storagePath: string) {
   if (!response.ok) throw new Error("SUPPORT_ATTACHMENT_SIGN_FAILED");
   const result = await response.json() as { signedURL?: string };
   return result.signedURL ? (result.signedURL.startsWith("http") ? result.signedURL : `${url}/storage/v1${result.signedURL}`) : null;
+}
+
+export async function retryPendingSupportNotifications() {
+  const rows = await supportDb<Array<{ ticket_id: string | null }>>(
+    `support_notification_queue?select=ticket_id&status=in.(pending,failed)&next_attempt_at=lte.${encodeURIComponent(new Date().toISOString())}&order=id.asc&limit=100`,
+  );
+  const ticketIds = [...new Set(rows.map(row => row.ticket_id).filter((id): id is string => Boolean(id)))];
+  for (const ticketId of ticketIds) await flushSupportNotifications(ticketId);
+  return ticketIds.length;
 }
