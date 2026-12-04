@@ -25,7 +25,10 @@ export async function GET(_request: NextRequest, context: Context) {
     const messages = await supportDb(
       `support_messages?select=id,author_discord_id,author_name,author_type,body,visibility,created_at&ticket_id=eq.${ticketId}${visibility}&order=created_at.asc`,
     );
-    return NextResponse.json({ ticket, messages, isStaff: Boolean(staff), staffRole: staff?.staff_role ?? null }, {
+    const attachments = await supportDb(
+      `support_attachments?select=id,file_name,mime_type,file_size,created_at&ticket_id=eq.${ticketId}&order=created_at.asc`,
+    );
+    return NextResponse.json({ ticket, messages, attachments, isStaff: Boolean(staff), staffRole: staff?.staff_role ?? null }, {
       headers: { "Cache-Control": "private, no-store, max-age=0" },
     });
   } catch (error) {
