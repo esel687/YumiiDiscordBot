@@ -25,9 +25,7 @@ export async function GET(_request: NextRequest, context: Context) {
     if (!staff && tickets[0]?.requester_discord_id !== session.id) return jsonError("Datei nicht gefunden.", 404);
     const signedUrl = await createSupportAttachmentSignedUrl(attachment.storage_path);
     if (!signedUrl) return jsonError("Datei ist nicht verfügbar.", 404);
-    return NextResponse.json({ url: signedUrl, fileName: attachment.file_name }, {
-      headers: { "Cache-Control": "private, no-store, max-age=0" },
-    });
+    return NextResponse.redirect(signedUrl, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
   } catch (error) {
     console.error("Support attachment download failed:", error);
     return jsonError("Datei konnte nicht geöffnet werden.", 503);
