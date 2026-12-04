@@ -90,7 +90,8 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    await flushSupportNotifications(ticket.id).catch(error => console.error("Support DM dispatch failed:", error));\n    return NextResponse.json({ ok: true, ticket }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    await flushSupportNotifications(ticket.id).catch(error => console.error("Support DM dispatch failed:", error));
+    return NextResponse.json({ ok: true, ticket }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Support ticket creation failed:", error);
     const message = error instanceof Error && error.message === "SUPPORT_DATABASE_NOT_CONFIGURED"
