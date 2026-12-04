@@ -8,7 +8,8 @@ type SupportTicket = { id: string; ticket_number: number; subject: string; categ
 const statusLabels: Record<string,string> = { open:"Offen", in_progress:"In Bearbeitung", waiting_user:"Wartet auf dich", waiting_team:"Wartet auf Team", resolved:"Gelöst", closed:"Geschlossen" };
 
 export default function SupportPage() {
-  const [tickets,setTickets] = useState<SupportTicket[]>([]);\n  const [isStaff,setIsStaff] = useState(false);
+  const [tickets,setTickets] = useState<SupportTicket[]>([]);
+  const [isStaff,setIsStaff] = useState(false);
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState("");
   useEffect(()=>{ fetch("/api/support/tickets",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Support konnte nicht geladen werden.");setTickets(d.tickets||[]);setIsStaff(Boolean(d.isStaff));}).catch(e=>setError(e.message)).finally(()=>setLoading(false)); },[]);
