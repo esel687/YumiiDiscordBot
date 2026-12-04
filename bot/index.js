@@ -70,6 +70,7 @@ const commands = [
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
+    GatewayIntentBits.DirectMessages,
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
@@ -84,6 +85,29 @@ const recentMessages = new Map();
 const countingLocks = new Set();
 const temporaryVoiceChannels = new Set();
 const aiChatHistory = new Map();
+
+const supportWebhookUrl = process.env.SUPPORT_WEBHOOK_URL || "https://moonbot-dashboard.vercel.app/api/support/discord-message";
+client.on(Events.MessageCreate, async message => {
+  if (message.guild || message.author.bot || !message.content?.trim()) return;
+  const secret = process.env.MOONBOT_API_SECRET;
+  if (!secret) {
+    await message.channel.send("Der LunovaBot-Support ist gerade nicht erreichbar. Bitte nutze https://moonbot-dashboard.vercel.app/bug-report").catch(() => {});
+    return;
+  }
+  try {
+    const response = await fetch(supportWebhookUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-moonbot-secret": secret },
+      body: JSON.stringify({ discordUserId: message.author.id, content: message.content.trim().slice(0, 12000) })
+    });
+    const data = await response.json().catch(() => ({}));
+    await message.channel.send(data.reply || data.error || "Deine Nachricht konnte nicht verarbeitet werden.").catch(() => {});
+  } catch (error) {
+    console.error("Support DM bridge failed:", error);
+    await message.channel.send("Die Verbindung zum Support ist gerade unterbrochen. Bitte versuche es später erneut.").catch(() => {});
+  }
+});
+
 
 function moduleEnabled(settings, name) {
   return name === "logs" ? settings.logs?.enabled === true || settings.logs === true : settings[name]?.enabled === true;
