@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readSession } from "@/lib/session";
-import { getSupportStaff, isUuid, jsonError, supportDb } from "@/lib/support";
+import { flushSupportNotifications, getSupportStaff, isUuid, jsonError, supportDb } from "@/lib/support";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest, context: Context) {
         })),
       });
     }
-    return NextResponse.json({ ok: true, messageId });
+    await flushSupportNotifications(ticketId).catch(error => console.error("Support DM dispatch failed:", error));\n    return NextResponse.json({ ok: true, messageId });
   } catch (error) {
     console.error("Support message create failed:", error);
     return jsonError("Nachricht konnte nicht gesendet werden.", 503);
