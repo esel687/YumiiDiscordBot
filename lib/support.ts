@@ -190,3 +190,37 @@ export async function flushSupportNotifications(ticketId: string) {
     }
   }
 }
+
+export async function uploadSupportAttachment(storagePath: string, mimeType: string, data: ArrayBuffer) {
+  const { url, key } = config();
+  const encodedPath = storagePath.split("/").map(encodeURIComponent).join("/");
+  const response = await fetch(`${url}/storage/v1/object/support-attachments/${encodedPath}`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": mimeType,
+      "x-upsert": "false",
+    },
+    body: data,
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    console.error("Support attachment upload failed:", response.status, (await response.text()).slice(0, 400));
+    throw new Error("SUPPORT_ATTACHMENT_UPLOAD_FAILED");
+  }
+}
+
+export async function createSupportAttachmentSignedUrl(storagePath: string) {
+  const { url, key } = config();
+  const encodedPath = storagePath.split("/").map(encodeURIComponent).join("/");
+  const response = await fetch(`${url}/storage/v1/object/sign/support-attachments/${encodedPath}`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ expiresIn: 300 }),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("SUPPORT_ATTACHMENT_SIGN_FAILED");
+  const result = await response.json() as { signedURL?: string };
+  return result.signedURL ? (result.signedURL.startsWith("http") ? result.signedURL : `${url}/storage/v1${result.signedURL}`) : null;
+}
