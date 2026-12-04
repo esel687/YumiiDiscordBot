@@ -1397,3 +1397,10 @@ input,select,textarea{font-size:16px}
 .supportStaffList>div{display:flex;flex-direction:column;gap:5px;background:rgba(255,255,255,.035);padding:12px;border-radius:12px}
 .supportStaffList span{font-size:12px;color:#ad9fbb}
 @media(max-width:640px){.supportShell{width:min(100% - 24px,980px);padding:44px 0 72px}.supportTicketRow{gap:9px}.supportStatus{font-size:10px;padding:5px 7px}.supportMessage time{width:100%;margin-left:0}.supportHero h1{font-size:38px}.supportPrimaryButton{width:100%}}
+
+.supportHeroActions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.supportSecondaryButton{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 16px;border:1px solid rgba(198,126,255,.3);border-radius:12px;color:#e6d3ff;text-decoration:none;background:rgba(150,78,220,.08);font-weight:700}
+.supportNotice{padding:12px 14px;border:1px solid rgba(125,211,162,.25);background:rgba(55,160,105,.08);border-radius:12px;color:#a8e8c1}
+.supportTeamControls{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0;padding:16px;background:rgba(21,15,34,.82);border:1px solid rgba(191,142,255,.18);border-radius:16px}
+.supportTeamControls label{display:flex;align-items:center;gap:9px;color:#d9cce7;font-size:13px;font-weight:700}
+.supportTeamControls select{border:1px solid rgba(202,177,230,.2);background:#100b19;color:#f8f3ff;border-radius:9px;padding:9px 10px}
