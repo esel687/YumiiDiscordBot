@@ -70,6 +70,27 @@ export default function ModuleDashboardPage(){
      </>}
      {key==="antiLinks"&&<><label className="ticket-field"><span>Erlaubte Domains</span><textarea rows={5} placeholder={"youtube.com\ndiscord.com\ntwitch.tv"} value={(value.allowedDomains||[]).join("\n")} onChange={e=>update({allowedDomains:e.target.value.split(/\r?\n/).map((d:string)=>d.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").split(/[\s/:?#]/)[0]).filter(Boolean)})}/><small>Eine Domain pro Zeile, maximal 100 Domains.</small></label>{channelField("Ausnahme-Kanal (Links immer erlaubt)","allowedChannelId",textChannels,"Keine Ausnahme")}{actionField}</>}
     </div>
+    <section className="module-discord-preview">
+     <div className="ticket-card-head"><div><h2>Discord-Vorschau</h2><p>So wird die Nachricht von LunovaBot auf deinem Server dargestellt. Änderungen werden sofort übernommen.</p></div></div>
+     <div className="discordPreview">
+      <div className="discordPreviewTop"><span>VORSCHAU · DISCORD</span><span>LIVE</span></div>
+      <div className="discordPreviewMessage">
+       <div className="discordPreviewAvatar">L</div>
+       <div><b>LunovaBot</b><small> BOT</small>
+        {key==="giveaways"&&<div className="discordEmbed"><strong>🎉 Giveaway</strong><p>Gewinn: Beispielpreis</p><p>Reagiere mit 🎉, um teilzunehmen!</p><span>Teilnehmer: 12</span></div>}
+        {key==="voiceMaster"&&<div className="discordEmbed"><strong>🔊 Temporärer Sprachraum</strong><p>Wenn ein Mitglied den Erstellen-Kanal betritt, erstellt LunovaBot automatisch einen eigenen Sprachkanal.</p><span>Raumname: {(value.nameTemplate||"Raum von {username}").replaceAll("{username}","Alex")} · Nutzerlimit: {value.userLimit??0}</span></div>}
+        {key==="welcome"&&<div className="discordEmbed" style={{borderLeftColor:value.color||"#22d3ee"}}>{value.title&&<strong>{value.title}</strong>}<p>{(value.message||"Willkommen {user} auf {server}!").replaceAll("{user}","@NeuesMitglied").replaceAll("{username}","NeuesMitglied").replaceAll("{server}","Dein Discord-Server")}</p></div>}
+        {key==="autorole"&&<div className="discordEmbed"><strong>👋 Mitglied beigetreten</strong><p>Alex ist dem Server beigetreten.</p><span>Automatisch zugewiesene Rolle: {roles.find(r=>r.id===value.roleId)?.name||"Ausgewählte Rolle"}</span></div>}
+        {key==="rolePrefix"&&<div className="discordEmbed"><strong>🏷️ Rollen-Präfix</strong><p>Server-Spitzname: <b>{(value.mappings||[])[0]?.prefix||"Member"} | Alex</b></p><span>Das Präfix richtet sich nach der zugewiesenen Rolle.</span></div>}
+        {key==="selfroles"&&<div className="discordEmbed"><strong>{value.panelTitle||"Deine Rollen"}</strong><p>{value.panelDescription||"Wähle die Rollen aus, die du haben möchtest."}</p><div className="discordFakeSelect">{(value.roles||[]).map((r:any)=><span key={typeof r==="string"?r:r.id}>{typeof r==="string"?(roles.find(x=>x.id===r)?.name||"Rolle"):r.label||roles.find(x=>x.id===r.id)?.name||"Rolle"}</span>)}{!(value.roles||[]).length&&<span>Rollen-Auswahl</span>}</div></div>}
+        {key==="automod"&&<div className="discordEmbed" style={{borderLeftColor:"#ed4245"}}><strong>🛡️ Moderationshinweis</strong><p>Eine Nachricht wurde durch die KI-Moderation als problematisch erkannt.</p><span>Aktion: {value.action==="delete"?"Nachricht gelöscht":"Nachricht gelöscht und Mitglied gewarnt"} · Log-Kanal wird verwendet, falls ausgewählt</span></div>}
+        {key==="antiSpam"&&<div className="discordEmbed" style={{borderLeftColor:"#ed4245"}}><strong>⚠️ Anti-Spam</strong><p>Bitte sende Nachrichten langsamer. Spam wurde erkannt.</p><span>Grenze: {value.maxMessages??5} Nachrichten in {value.intervalSeconds??6} Sekunden · Aktion: {value.action==="delete"?"Nachricht gelöscht":"Gelöscht und gewarnt"}</span></div>}
+        {key==="antiLinks"&&<div className="discordEmbed" style={{borderLeftColor:"#ed4245"}}><strong>🔗 Link nicht erlaubt</strong><p>Dieser Link ist auf diesem Server nicht freigegeben.</p><span>Erlaubte Domains: {(value.allowedDomains||[]).join(", ")||"Noch keine festgelegt"} · Aktion: {value.action==="delete"?"Link gelöscht":"Gelöscht und gewarnt"}</span></div>}
+        {key==="logs"&&<div className="discordEmbed"><strong>📋 Server-Log</strong><p>**Nachricht gelöscht** in #allgemein</p><span>Mitglied: Alex · Ereigniszeit: gerade eben</span><p>Die aktivierten Ereignisse werden hier protokolliert.</p></div>}
+       </div>
+      </div>
+     </div>
+    </section>
     <div className="ticket-editor-actions"><button className="ticket-button ticket-button-primary" disabled={saving} onClick={save}><Save size={16}/>{saving?"Speichert …":"Änderungen speichern"}</button></div>
    </section>
   </>}
