@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { ArrowLeft, BookOpen, CheckCircle2, CirclePause, Save, LoaderCircle, Gift, Headphones, Bell, UserPlus, Users, ShieldCheck, Ban, Link2, Tags, ClipboardList } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, CirclePause, Save, LoaderCircle, Gift, Headphones, Bell, UserPlus, Users, ShieldCheck, Ban, Link2, Tags, ClipboardList, MessageSquare } from "lucide-react";
 
 const modules: Record<string, any> = {
  giveaways:{title:"Giveaways",description:"Veranstalte Gewinnspiele für deine Community.",icon:Gift,section:"Giveaway-Einstellungen",help:"Lege fest, in welchem Kanal LunovaBot neue Gewinnspiele veröffentlichen soll."},
@@ -11,6 +11,7 @@ const modules: Record<string, any> = {
  rolePrefix:{title:"Rollen-Präfix",description:"Zeige ein Präfix vor dem Servernamen eines Mitglieds an, sobald es eine bestimmte Rolle erhält.",icon:Tags,section:"Präfix-Regeln",help:"LunovaBot setzt das Präfix als Server-Spitznamen, zum Beispiel Member | Alex."},
  selfroles:{title:"Self Roles",description:"Lass Mitglieder ihre Rollen selbst auswählen.",icon:Users,section:"Rollen-Auswahl",help:"Wähle den Kanal und die Rollen für dein Rollen-Panel."},
  automod:{title:"KI-Auto-Mod",description:"Erkenne problematische Nachrichten automatisch mit KI.",icon:ShieldCheck,section:"KI-Moderation",help:"Lege den Log-Kanal und die Moderationsaktion fest."},
+ aiChat:{title:"KI-Chat",description:"Lass Mitglieder LunovaBot direkt in Discord Fragen stellen.",icon:MessageSquare,section:"KI-Chat",help:"Mitglieder können den Bot mit /ki ansprechen und Fragen stellen."},
  antiSpam:{title:"Anti Spam",description:"Erkenne und verhindere schnelles Zuspammen.",icon:Ban,section:"Spam-Erkennung",help:"Bestimme, wie viele Nachrichten innerhalb des Zeitfensters erlaubt sind."},
  antiLinks:{title:"Anti Links",description:"Begrenze unerwünschte Links auf deinem Server.",icon:Link2,section:"Link-Filter",help:"Erlaubte Domains bleiben verfügbar. Andere Links können gelöscht werden."},
  logs:{title:"Logs",description:"Behalte Moderationsaktionen und wichtige Serverereignisse im Blick.",icon:ClipboardList,section:"Log-Einstellungen",help:"Wähle einen zentralen Kanal und aktiviere die Ereignisse, die LunovaBot dort protokollieren soll."}
@@ -83,6 +84,7 @@ export default function ModuleDashboardPage(){
         {key==="autorole"&&<div className="discordEmbed"><strong>👋 Mitglied beigetreten</strong><p>Alex ist dem Server beigetreten.</p><span>Automatisch zugewiesene Rolle: {roles.find(r=>r.id===value.roleId)?.name||"Ausgewählte Rolle"}</span></div>}
         {key==="rolePrefix"&&<div className="discordEmbed"><strong>🏷️ Rollen-Präfix</strong><p>Server-Spitzname: <b>{(value.mappings||[])[0]?.prefix||"Member"} | Alex</b></p><span>Das Präfix richtet sich nach der zugewiesenen Rolle.</span></div>}
         {key==="selfroles"&&<div className="discordEmbed"><strong>{value.panelTitle||"Deine Rollen"}</strong><p>{value.panelDescription||"Wähle die Rollen aus, die du haben möchtest."}</p><div className="discordFakeSelect">{(value.roles||[]).map((r:any)=><span key={typeof r==="string"?r:r.id}>{typeof r==="string"?(roles.find(x=>x.id===r)?.name||"Rolle"):r.label||roles.find(x=>x.id===r.id)?.name||"Rolle"}</span>)}{!(value.roles||[]).length&&<span>Rollen-Auswahl</span>}</div></div>}
+        {key==="aiChat"&&<div className="discordEmbed"><strong>💬 KI-Chat</strong><p><b>Alex:</b> /ki Wie funktioniert dieser Server?</p><p><b>LunovaBot:</b> Willkommen! Ich helfe dir gerne mit Fragen rund um den Server.</p><span>Beispiel einer Unterhaltung mit LunovaBot</span></div>}
         {key==="automod"&&<div className="discordEmbed" style={{borderLeftColor:"#ed4245"}}><strong>🛡️ Moderationshinweis</strong><p>Eine Nachricht wurde durch die KI-Moderation als problematisch erkannt.</p><span>Aktion: {value.action==="delete"?"Nachricht gelöscht":"Nachricht gelöscht und Mitglied gewarnt"} · Log-Kanal wird verwendet, falls ausgewählt</span></div>}
         {key==="antiSpam"&&<div className="discordEmbed" style={{borderLeftColor:"#ed4245"}}><strong>⚠️ Anti-Spam</strong><p>Bitte sende Nachrichten langsamer. Spam wurde erkannt.</p><span>Grenze: {value.maxMessages??5} Nachrichten in {value.intervalSeconds??6} Sekunden · Aktion: {value.action==="delete"?"Nachricht gelöscht":"Gelöscht und gewarnt"}</span></div>}
         {key==="antiLinks"&&<div className="discordEmbed" style={{borderLeftColor:"#ed4245"}}><strong>🔗 Link nicht erlaubt</strong><p>Dieser Link ist auf diesem Server nicht freigegeben.</p><span>Erlaubte Domains: {(value.allowedDomains||[]).join(", ")||"Noch keine festgelegt"} · Aktion: {value.action==="delete"?"Link gelöscht":"Gelöscht und gewarnt"}</span></div>}
