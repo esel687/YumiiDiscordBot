@@ -67,6 +67,52 @@ const commands = [
     .toJSON()
 ];
 
+// Einheitliches LunovaBot-Embed-Design für sämtliche ausgehenden Bot-Nachrichten.
+const LUNOVA_EMBED_COLOR = 0x8b5cf6;
+function toLunovaEmbedPayload(payload) {
+  if (typeof payload === "string") payload = { content: payload };
+  if (!payload || typeof payload !== "object") return payload;
+  const next = { ...payload };
+  const embeds = Array.isArray(next.embeds) ? next.embeds.map(embed => EmbedBuilder.from(embed)) : [];
+  if (typeof next.content === "string" && next.content.trim()) {
+    const text = next.content.trim().slice(0, 4000);
+    if (embeds.length) {
+      const current = embeds[0].data.description || "";
+      embeds[0].setDescription([current, text].filter(Boolean).join("\n\n").slice(0, 4096));
+    } else {
+      embeds.push(new EmbedBuilder().setDescription(text));
+    }
+    delete next.content;
+  }
+  if (!embeds.length) embeds.push(new EmbedBuilder().setDescription(" "));
+  next.embeds = embeds.map(embed => {
+    embed.setColor(LUNOVA_EMBED_COLOR);
+    const footer = embed.data.footer?.text;
+    embed.setFooter({ text: footer && !footer.includes("LunovaBot") ? `${footer} • LunovaBot` : (footer || "LunovaBot") });
+    return embed;
+  });
+  return next;
+}
+
+function patchSendPrototype(Type) {
+  if (!Type?.prototype || typeof Type.prototype.send !== "function" || Type.prototype.__lunovaEmbedPatched) return;
+  const original = Type.prototype.send;
+  Type.prototype.send = function (options, ...args) {
+    return original.call(this, toLunovaEmbedPayload(options), ...args);
+  };
+  Object.defineProperty(Type.prototype, "__lunovaEmbedPatched", { value: true });
+}
+
+const discordTypes = require("discord.js");
+for (const Type of [discordTypes.TextChannel, discordTypes.DMChannel, discordTypes.ThreadChannel]) patchSendPrototype(Type);
+if (discordTypes.Message?.prototype?.reply && !discordTypes.Message.prototype.__lunovaEmbedReplyPatched) {
+  const originalReply = discordTypes.Message.prototype.reply;
+  discordTypes.Message.prototype.reply = function (options) {
+    return originalReply.call(this, toLunovaEmbedPayload(options));
+  };
+  Object.defineProperty(discordTypes.Message.prototype, "__lunovaEmbedReplyPatched", { value: true });
+}
+
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
@@ -654,6 +700,13 @@ async function createConfiguredTicket(interaction, panelId, categoryId) {
 }
 
 client.on(Events.InteractionCreate, async interaction => {
+  // Slash-Command- und Komponenten-Antworten ebenfalls konsequent als Embeds senden.
+  for (const method of ["reply", "editReply", "followUp", "update"]) {
+    if (typeof interaction[method] !== "function" || interaction[`__lunova_${method}`]) continue;
+    const original = interaction[method].bind(interaction);
+    interaction[method] = (options, ...args) => original(toLunovaEmbedPayload(options), ...args);
+    interaction[`__lunova_${method}`] = true;
+  }
   if (!interaction.guild) return;
 
   if (interaction.isButton() && interaction.customId.startsWith("ticket:open:")) {
