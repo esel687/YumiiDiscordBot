@@ -10,6 +10,61 @@ const ticketStore = require("./ticket-store");
 const { renderTicketPlaceholders } = require("../shared/ticket-message");
 const music = require("./music");
 
+const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+
+// Startet Lavalink bei Bedarf selbst. Ein bereits laufender Dienst wird wiederverwendet.
+async function ensureLavalink() {
+  const host = process.env.LAVALINK_HOST || "127.0.0.1";
+  const port = Number(process.env.LAVALINK_PORT || 2333);
+  const password = process.env.LAVALINK_PASSWORD;
+  if (!password) {
+    console.warn("Lavalink: LAVALINK_PASSWORD fehlt; Musikmodul bleibt ohne Verbindung.");
+    return;
+  }
+  const probe = async () => {
+    try {
+      const response = await fetch(`http://${host}:${port}/version`, { signal: AbortSignal.timeout(1500) });
+      return response.status === 401 || response.ok;
+    } catch { return false; }
+  };
+  if (await probe()) {
+    console.log("Lavalink läuft bereits; verwende den vorhandenen Dienst.");
+    return;
+  }
+  const java = "/home/container/java/bin/java";
+  const jar = "/home/container/lavalink/Lavalink.jar";
+  if (!fs.existsSync(java) || !fs.existsSync(jar)) {
+    console.warn("Lavalink: Java oder Lavalink.jar fehlt; Musikmodul kann nicht gestartet werden.");
+    return;
+  }
+  console.log("Lavalink wird gestartet...");
+  const child = spawn(java, ["-Xms128M", "-Xmx384M", `-Dserver.port=${port}`, "-jar", jar], {
+    cwd: "/home/container/lavalink",
+    env: process.env,
+    stdio: "ignore"
+  });
+  child.on("error", error => console.error("Lavalink-Prozess konnte nicht gestartet werden:", error.message));
+  const stopChild = () => { if (!child.killed) child.kill(); };
+  process.once("SIGINT", stopChild);
+  process.once("SIGTERM", stopChild);
+  process.once("exit", stopChild);
+  for (let attempt = 0; attempt < 60; attempt++) {
+    if (child.exitCode !== null) {
+      console.error("Lavalink wurde unerwartet beendet.");
+      return;
+    }
+    if (await probe()) {
+      console.log("Lavalink ist bereit.");
+      return;
+    }
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+  console.warn("Lavalink wurde nicht innerhalb von 60 Sekunden erreichbar; LunovaBot startet trotzdem.");
+}
+
+
 const token = process.env.DISCORD_TOKEN;
 const clientId = process.env.DISCORD_CLIENT_ID;
 if (!token) {
@@ -1018,7 +1073,9 @@ client.on(Events.InteractionCreate, async interaction => {
 client.on("raw", data => music.sendRawData(data));
 client.on(Events.InteractionCreate, interaction => music.handleInteraction(interaction));
 
-client.login(token).catch(error => {
-  console.error("Discord login failed:", error);
-  process.exit(1);
+ensureLavalink().finally(() => {
+  client.login(token).catch(error => {
+    console.error("Discord login failed:", error);
+    process.exit(1);
+  });
 });
