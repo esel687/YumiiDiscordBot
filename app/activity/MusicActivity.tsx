@@ -120,7 +120,6 @@ export default function MusicActivity({ clientId }: { clientId: string }) {
             {current?.url && <a href={current.url} target="_blank" rel="noreferrer" aria-label="Quelle öffnen" style={{color:"#c4b5fd"}}><ExternalLink size={18}/></a>}
           </div>
           <div style={{display:"flex",justifyContent:"center",alignItems:"center",gap:14,marginTop:20}}>
-            <button disabled={!ready||busy||!current} onClick={()=>control("pause")} aria-label="Pause" style={controlStyle}><Pause size={19}/></button>
             <button disabled={!ready||busy||!current} onClick={()=>control(music?.paused?"resume":"pause")} aria-label={music?.paused?"Fortsetzen":"Pausieren"} style={{...controlStyle,width:54,height:54,background:"linear-gradient(135deg,#a855f7,#db4ca7)",border:0}}>{music?.paused?<Play size={22}/>:<Pause size={22}/>}</button>
             <button disabled={!ready||busy||!current} onClick={()=>control("skip")} aria-label="Überspringen" style={controlStyle}><SkipForward size={19}/></button>
             <div style={{display:"flex",alignItems:"center",gap:7,color:"#aaa4c5",fontSize:12,marginLeft:8}}><Volume2 size={17}/>{music?.volume ?? 0}%</div>
