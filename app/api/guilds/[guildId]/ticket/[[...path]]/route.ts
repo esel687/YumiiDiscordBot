@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readSession } from "@/lib/session";
 import { hasLiveDashboardAccess } from "@/lib/discord-access";
 
 export const runtime = "nodejs";
@@ -10,19 +11,11 @@ async function forward(request: NextRequest, context: RouteContext) {
   const session = await readSession();
   const { guildId, path = [] } = await context.params;
 
-  if (!session || !/^\d{17,20}$/.test(guildId)) {
+  if (!session || !/^\\d{17,20}$/.test(guildId)) {
     return NextResponse.json({ ok: false, error: "Bitte melde dich zuerst an." }, { status: 401 });
   }
-
-  const guild = (Array.isArray(session.guilds) ? session.guilds : []).find(item => item.id === guildId);
-  let canManage = guild?.owner === true;
-  try {
-    canManage = canManage || (BigInt(guild?.permissions || "0") & 0x20n) === 0x20n;
-  } catch {
-    canManage = false;
-  }
-  if (!guild || !canManage) {
-    return NextResponse.json({ ok: false, error: "Du benötigst die Berechtigung „Server verwalten“." }, { status: 403 });
+  if (!await hasLiveDashboardAccess(guildId)) {
+    return NextResponse.json({ ok: false, error: "Du benötigst Administrator-Berechtigungen auf diesem Discord-Server." }, { status: 403 });
   }
 
   const base = process.env.MOONBOT_API_URL?.replace(/\/$/, "");
@@ -41,7 +34,7 @@ async function forward(request: NextRequest, context: RouteContext) {
       if (path[0] === "test-preview") {
         let parsed: Record<string, unknown> = {};
         try { parsed = JSON.parse(body || "{}"); } catch { return NextResponse.json({ ok: false, error: "Ungültige Vorschau-Daten." }, { status: 400 }); }
-        body = JSON.stringify(parsed);
+        body = JSON.stringify({ ...parsed, userId: session.id });
       }
     }
     const response = await fetch(base + "/guilds/" + guildId + "/ticket" + suffix, {
