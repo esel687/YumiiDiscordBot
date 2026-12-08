@@ -43,7 +43,7 @@ function init(client) {
     sendToShard: (guildId, payload) => client.guilds.cache.get(guildId)?.shard?.send(payload),
     autoSkip: true,
     client: { id: client.user.id, username: client.user.username },
-    playerOptions: { defaultSearchPlatform: "ytmsearch", onDisconnect: { autoReconnect: true, destroyPlayer: false }, onEmptyQueue: { destroyAfterMs: 30000 } },
+    playerOptions: { defaultSearchPlatform: "spsearch", onDisconnect: { autoReconnect: true, destroyPlayer: false }, onEmptyQueue: { destroyAfterMs: 30000 } },
     queueOptions: { maxPreviousTracks: 10 }
   });
   manager.on("trackStart", (player, track) => {
@@ -104,7 +104,8 @@ async function handleInteraction(interaction) {
       if (!player) player = manager.createPlayer({ guildId: interaction.guildId, voiceChannelId: voice.id, textChannelId: interaction.channelId, selfDeaf: true, volume: settings.music.defaultVolume || 70 });
       await player.connect();
       const query = interaction.options.getString("suche", true).trim();
-      const result = await player.search({ query }, interaction.user);
+      const searchInput = /^https?:\/\//i.test(query) ? query : `spsearch:${query}`;
+      const result = await player.search({ query: searchInput }, interaction.user);
       if (!result || !result.tracks || !result.tracks.length) return interaction.editReply({ embeds: [embed("Nichts gefunden", "Für deine Suche wurde kein abspielbarer Titel gefunden.")] });
       const tracks = result.loadType === "playlist" ? result.tracks.slice(0, 50) : [result.tracks[0]];
       const max = settings.music.maxQueueSize || 100;
