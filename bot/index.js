@@ -14,25 +14,58 @@ const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
-// Ergänzt LavaSrc für Spotify-Metadaten und SoundCloud als Audio-Mirror.
+// Repariert die Lavalink-Musikquellen automatisch vor jedem Lavalink-Start.
 function ensureLavaSrcConfig() {
   const configPath = "/home/container/lavalink/application.yml";
-  if (!fs.existsSync(configPath)) return;
-  let yaml = fs.readFileSync(configPath, "utf8");
-  if (!yaml.includes("lavasrc-plugin")) {
-    if (!/^lavalink:\s*$/m.test(yaml)) {
-      console.warn("LavaSrc: Kein oberster 'lavalink:'-Abschnitt in application.yml gefunden; Plugin-Konfiguration wurde nicht verändert.");
-      return;
-    }
-    yaml = yaml.replace(/^lavalink:\s*$/m, 'lavalink:\n  plugins:\n    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"\n      repository: "https://maven.lavalink.dev/releases"');
-  }
-  if (!/^plugins:\s*$/m.test(yaml)) {
-    yaml = yaml.trimEnd() + '\n\nplugins:\n  lavasrc:\n    providers:\n      - "scsearch:%QUERY%"\n    sources:\n      spotify: true\n    spotify:\n      clientId: "${SPOTIFY_CLIENT_ID:}"\n      clientSecret: "${SPOTIFY_CLIENT_SECRET:}"\n      countryCode: "DE"\n';
-  } else if (!/^  lavasrc:\s*$/m.test(yaml)) {
-    console.warn("LavaSrc: Ein eigener root-plugins-Abschnitt existiert bereits. Bitte lavasrc dort ergänzen.");
+  if (!fs.existsSync(configPath)) {
+    console.warn("Musik-Reparatur: application.yml fehlt; Plugin-Konfiguration kann nicht erstellt werden.");
     return;
   }
-  fs.writeFileSync(configPath, yaml, "utf8");
+
+  let yaml = fs.readFileSync(configPath, "utf8");
+  const original = yaml;
+
+  if (!/^lavalink:\s*$/m.test(yaml)) {
+    console.warn("Musik-Reparatur: Kein oberster 'lavalink:'-Abschnitt in application.yml gefunden.");
+    return;
+  }
+
+  // Die alte eingebaute YouTube-Quelle ist veraltet. Stattdessen wird das aktuelle YouTube-Plugin geladen.
+  if (!yaml.includes("dev.lavalink.youtube:youtube-plugin:")) {
+    yaml = yaml.replace(/^lavalink:\s*$/m,
+      'lavalink:\n  plugins:\n    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"\n      repository: "https://maven.lavalink.dev/releases"');
+  }
+  if (!yaml.includes("com.github.topi314.lavasrc:lavasrc-plugin:")) {
+    const dependency = '    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"\n      repository: "https://maven.lavalink.dev/releases"';
+    if (/^  plugins:\s*$/m.test(yaml)) {
+      yaml = yaml.replace(/^  plugins:\s*$/m, "  plugins:\n" + dependency);
+    } else {
+      yaml = yaml.replace(/^lavalink:\s*$/m, "lavalink:\n  plugins:\n" + dependency);
+    }
+  }
+
+  // Die eingebaute YouTube-Quelle deaktivieren, damit das Plugin sie ersetzt.
+  if (/^      sources:\s*$/m.test(yaml) && !/^        youtube:\s*false\s*$/m.test(yaml)) {
+    yaml = yaml.replace(/^(      sources:\s*\n)/m, "$1        youtube: false\n");
+  }
+
+  // Plugin-Einstellungen stehen auf der YAML-Hauptebene.
+  if (!/^plugins:\s*$/m.test(yaml)) {
+    yaml = yaml.trimEnd() + '\n\nplugins:\n';
+  }
+  if (!/^  youtube:\s*$/m.test(yaml)) {
+    yaml = yaml.replace(/^plugins:\s*$/m, "plugins:\n  youtube:\n    enabled: true\n");
+  }
+  if (!/^  lavasrc:\s*$/m.test(yaml)) {
+    yaml += '  lavasrc:\n    providers:\n      - "ytsearch:\"%ISRC%\""\n      - "ytsearch:%QUERY%"\n      - "scsearch:%QUERY%"\n    sources:\n      spotify: true\n    spotify:\n      clientId: "${SPOTIFY_CLIENT_ID:}"\n      clientSecret: "${SPOTIFY_CLIENT_SECRET:}"\n      countryCode: "DE"\n';
+  }
+
+  if (yaml !== original) {
+    fs.writeFileSync(configPath, yaml, "utf8");
+    console.log("Musik-Reparatur: YouTube-Plugin und LavaSrc-Konfiguration wurden aktualisiert. Sie werden beim Lavalink-Start geladen.");
+  } else {
+    console.log("Musik-Reparatur: Lavalink-Plugin-Konfiguration ist bereits vorhanden.");
+  }
 }
 
 // Startet Lavalink bei Bedarf selbst. Ein bereits laufender Dienst wird wiederverwendet.
