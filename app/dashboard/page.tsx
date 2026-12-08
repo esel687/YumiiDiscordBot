@@ -22,7 +22,7 @@ export default function Dashboard(){
    setGuilds(Array.isArray(gd.guilds)?gd.guilds:[]);
    if(!meR.ok){setError(me.error??"Deine Anmeldung konnte nicht geprüft werden.");setInstalledIds([]);return;}
    if(!gR.ok){setError(gd.error??"Discord konnte deine Serverliste gerade nicht laden.");setInstalledIds([]);return;}
-   const bR=await fetch("/api/bot/guilds",{cache:"no-store"});
+   const bR=await fetch("/api/bot/guilds",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({guildIds:gd.guilds.map((guild:Guild)=>guild.id)}),cache:"no-store"});
    const b=await bR.json().catch(()=>({}));
    if(!active)return;
    if(bR.ok)setInstalledIds(Array.isArray(b.guildIds)?b.guildIds:[]);
