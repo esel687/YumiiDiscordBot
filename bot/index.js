@@ -14,6 +14,27 @@ const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
+// Ergänzt LavaSrc für Spotify-Metadaten und SoundCloud als Audio-Mirror.
+function ensureLavaSrcConfig() {
+  const configPath = "/home/container/lavalink/application.yml";
+  if (!fs.existsSync(configPath)) return;
+  let yaml = fs.readFileSync(configPath, "utf8");
+  if (!yaml.includes("lavasrc-plugin")) {
+    if (!/^lavalink:\\s*$/m.test(yaml)) {
+      console.warn("LavaSrc: Kein oberster 'lavalink:'-Abschnitt in application.yml gefunden; Plugin-Konfiguration wurde nicht verändert.");
+      return;
+    }
+    yaml = yaml.replace(/^lavalink:\\s*$/m, 'lavalink:\\n  plugins:\\n    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"\\n      repository: "https://maven.lavalink.dev/releases"');
+  }
+  if (!/^plugins:\\s*$/m.test(yaml)) {
+    yaml = yaml.trimEnd() + '\\n\\nplugins:\\n  lavasrc:\\n    providers:\\n      - "scsearch:%QUERY%"\\n    sources:\\n      spotify: true\\n    spotify:\\n      clientId: "${SPOTIFY_CLIENT_ID:}"\\n      clientSecret: "${SPOTIFY_CLIENT_SECRET:}"\\n      countryCode: "DE"\\n';
+  } else if (!/^  lavasrc:\\s*$/m.test(yaml)) {
+    console.warn("LavaSrc: Ein eigener root-plugins-Abschnitt existiert bereits. Bitte lavasrc dort ergänzen.");
+    return;
+  }
+  fs.writeFileSync(configPath, yaml, "utf8");
+}
+
 // Startet Lavalink bei Bedarf selbst. Ein bereits laufender Dienst wird wiederverwendet.
 async function ensureLavalink() {
   const host = process.env.LAVALINK_HOST || "127.0.0.1";
@@ -39,6 +60,7 @@ async function ensureLavalink() {
     console.warn("Lavalink: Java oder Lavalink.jar fehlt; Musikmodul kann nicht gestartet werden.");
     return;
   }
+  ensureLavaSrcConfig();
   console.log("Lavalink wird gestartet...");
   const child = spawn(java, ["-Xms128M", "-Xmx384M", `-Dserver.port=${port}`, "-jar", jar], {
     cwd: "/home/container/lavalink",
