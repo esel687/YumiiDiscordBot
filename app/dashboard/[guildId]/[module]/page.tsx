@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { ArrowLeft, BookOpen, CheckCircle2, CirclePause, Save, LoaderCircle, Gift, Headphones, Bell, UserPlus, Users, ShieldCheck, Ban, Link2, Tags, ClipboardList, MessageSquare, Music } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, CirclePause, Save, LoaderCircle, Gift, Headphones, Bell, UserPlus, Users, ShieldCheck, Ban, Link2, Tags, ClipboardList, MessageSquare, Music, ListMusic, ExternalLink, Radio } from "lucide-react";
 
 const modules: Record<string, any> = {
  music:{title:"Musik",description:"Ein eigener Musikplayer für deinen Discord-Server – mit Warteschlange und DJ-Steuerung.",icon:Music,section:"Musikplayer-Einstellungen",help:"Aktiviere den Musikplayer und lege DJ-Rolle, Standardlautstärke und Warteschlangenlimit fest."},
@@ -18,14 +18,47 @@ const modules: Record<string, any> = {
  logs:{title:"Logs",description:"Behalte Moderationsaktionen und wichtige Serverereignisse im Blick.",icon:ClipboardList,section:"Log-Einstellungen",help:"Wähle einen zentralen Kanal und aktiviere die Ereignisse, die LunovaBot dort protokollieren soll."}
 };
 
+function getYouTubeVideoId(url?: string | null) {
+ if (!url) return null;
+ try {
+  const parsed = new URL(url);
+  if (parsed.hostname === "youtu.be") return parsed.pathname.slice(1).split("/")[0] || null;
+  if (parsed.hostname.endsWith("youtube.com")) {
+   if (parsed.pathname === "/watch") return parsed.searchParams.get("v");
+   const parts = parsed.pathname.split("/").filter(Boolean);
+   if (["embed", "shorts", "live"].includes(parts[0])) return parts[1] || null;
+  }
+ } catch {}
+ return null;
+}
+
 export default function ModuleDashboardPage(){
  const params=useParams<{guildId:string;module:string}>(), guildId=params.guildId, key=params.module, info=modules[key];
  const [settings,setSettings]=useState<any>(null),[channels,setChannels]=useState<any[]>([]),[roles,setRoles]=useState<any[]>([]);
- const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");\n const [musicState,setMusicState]=useState<any>(null),[musicError,setMusicError]=useState(""),[musicLoading,setMusicLoading]=useState(false);
  useEffect(()=>{if(!info){setLoading(false);return;} Promise.all([
  fetch("/api/bot/settings?guildId="+encodeURIComponent(guildId),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"Einstellungen konnten nicht geladen werden.");return d;}),
  fetch("/api/bot/resources?guildId="+encodeURIComponent(guildId),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"Serverdaten konnten nicht geladen werden.");return d;})
  ]).then(([s,r])=>{setSettings(s.settings);setChannels(r.channels||[]);setRoles(r.roles||[]);}).catch(e=>setError(e.message||"Daten konnten nicht geladen werden.")).finally(()=>setLoading(false));},[guildId,key]);
+ useEffect(()=>{
+  if(key!=="music")return;
+  let active=true;
+  const loadMusic=async()=>{
+   try{
+    const response=await fetch("/api/bot/music?guildId="+encodeURIComponent(guildId),{cache:"no-store"});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"Musikstatus konnte nicht geladen werden.");
+    if(active){setMusicState(data);setMusicError("");}
+   }catch(e:any){if(active)setMusicError(e.message||"Musikstatus ist nicht verfügbar.");}
+   finally{if(active)setMusicLoading(false);}
+  };
+  setMusicLoading(true);loadMusic();
+  const timer=window.setInterval(loadMusic,5000);
+  return()=>{active=false;window.clearInterval(timer);};
+ },[guildId,key]);
+ const currentSong=musicState?.current||null;
+ const youtubeVideoId=getYouTubeVideoId(currentSong?.url);
+
  const value=settings?.[key]||{}, update=(patch:any)=>setSettings((s:any)=>({...s,[key]:{...s[key],...patch}}));
  const textChannels=useMemo(()=>channels.filter(c=>[0,5,15,16].includes(c.type)),[channels]), voiceChannels=useMemo(()=>channels.filter(c=>c.type===2),[channels]), categories=useMemo(()=>channels.filter(c=>c.type===4),[channels]);
  async function save(){setSaving(true);setError("");setNotice("");try{const r=await fetch("/api/bot/settings?guildId="+encodeURIComponent(guildId),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({settings})});const d=await r.json();if(!r.ok)throw Error(d.error||"Speichern fehlgeschlagen.");setSettings(d.settings);setNotice("Änderungen gespeichert.");}catch(e:any){setError(e.message||"Speichern fehlgeschlagen.");}finally{setSaving(false);}}
@@ -96,6 +129,33 @@ export default function ModuleDashboardPage(){
       </div>
      </div>
     </section>
+    {key==="music"&&<section className="music-dashboard">
+     <div className="music-dashboard-head"><div><h2><Radio size={19}/> Live Music Player</h2><p>Die Wiedergabe und Warteschlange aktualisieren sich automatisch.</p></div><span className={musicState?.active?"music-live-badge":"music-idle-badge"}>{musicState?.active?(musicState.paused?"PAUSIERT":"LIVE"):"NICHT AKTIV"}</span></div>
+     {musicError&&<div className="ticket-alert ticket-alert-error">{musicError}</div>}
+     <div className="music-dashboard-grid">
+      <div className="music-video-panel">
+       <div className="music-video-frame">
+        {youtubeVideoId?<iframe title={currentSong?.title||"Musikvideo"} src={"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(youtubeVideoId)} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
+         currentSong?.source==="soundcloud"&&currentSong?.url?<iframe title={currentSong.title||"SoundCloud Player"} src={"https://w.soundcloud.com/player/?url="+encodeURIComponent(currentSong.url)+"&auto_play=false&visual=true"} allow="autoplay" />:
+         currentSong?.thumbnail?<a href={currentSong.url||"#"} target="_blank" rel="noreferrer"><img src={currentSong.thumbnail} alt="Musikcover"/></a>:
+         <div className="music-video-empty"><Music size={42}/><strong>Noch kein Musikvideo</strong><span>Starte einen Song mit /play in Discord.</span></div>}
+       </div>
+       <div className="music-now-playing"><div><small>JETZT LÄUFT</small><h3>{currentSong?.title||"Aktuell kein Song"}</h3><p>{currentSong?.artist||"LunovaBot wartet auf deine Musikanfrage."}</p></div>{currentSong?.url&&<a href={currentSong.url} target="_blank" rel="noreferrer" aria-label="Song öffnen"><ExternalLink size={17}/></a>}</div>
+       {currentSong&&<div className="music-requester"><span>Vorgeschlagen von</span><strong>{currentSong.requester?.name||"Unbekannt"}</strong>{currentSong.duration&&<small>{currentSong.duration}</small>}</div>}
+       <div className="music-player-foot"><span>{musicState?.voiceChannel?"🔊 "+musicState.voiceChannel:"Kein Sprachkanal verbunden"}</span><span>{musicState?.volume??0}% Lautstärke</span></div>
+      </div>
+      <aside className="music-queue-panel"><div className="music-queue-head"><div><h3><ListMusic size={18}/> Warteschlange</h3><p>{musicState?.upcoming?.length||0} Titel warten</p></div><span>REIHENFOLGE</span></div>
+       {!musicState?.upcoming?.length?<div className="music-queue-empty">Die Warteschlange ist leer. Füge mit <b>/play</b> einen Titel hinzu.</div>:
+        <div className="music-queue-list">{musicState.upcoming.map((song:any,index:number)=><article className="music-queue-item" key={song.url||song.title+"-"+index}>
+         <span className="music-queue-number">{String(index+1).padStart(2,"0")}</span>
+         {song.thumbnail?<img src={song.thumbnail} alt="" loading="lazy"/>:<span className="music-queue-cover"><Music size={16}/></span>}
+         <div className="music-queue-song"><strong>{song.title}</strong><small>{song.artist}</small><small className="music-queue-requester">Vorgeschlagen von: {song.requester?.name||"Unbekannt"}</small></div>
+         <span className="music-queue-duration">{song.duration}</span>
+        </article>)}</div>}
+       <div className="music-queue-note">Die Warteschlange wird alle 5 Sekunden aktualisiert.</div>
+      </aside>
+     </div>
+    </section>}
     <div className="ticket-editor-actions"><button className="ticket-button ticket-button-primary" disabled={saving} onClick={save}><Save size={16}/>{saving?"Speichert …":"Änderungen speichern"}</button></div>
    </section>
   </>}
