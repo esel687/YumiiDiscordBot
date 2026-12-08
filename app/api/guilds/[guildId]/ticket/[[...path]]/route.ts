@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readSession } from "@/lib/session";
+import { hasLiveDashboardAccess } from "@/lib/discord-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ async function forward(request: NextRequest, context: RouteContext) {
       if (path[0] === "test-preview") {
         let parsed: Record<string, unknown> = {};
         try { parsed = JSON.parse(body || "{}"); } catch { return NextResponse.json({ ok: false, error: "Ungültige Vorschau-Daten." }, { status: 400 }); }
-        body = JSON.stringify({ ...parsed, userId: session.id });
+        body = JSON.stringify(parsed);
       }
     }
     const response = await fetch(base + "/guilds/" + guildId + "/ticket" + suffix, {
