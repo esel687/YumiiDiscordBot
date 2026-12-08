@@ -8,6 +8,7 @@ const { getGuildSettings, setGuildModule } = require("./config-store");
 const { startControlServer } = require("./control-server");
 const ticketStore = require("./ticket-store");
 const { renderTicketPlaceholders } = require("../shared/ticket-message");
+const music = require("./music");
 
 const token = process.env.DISCORD_TOKEN;
 const clientId = process.env.DISCORD_CLIENT_ID;
@@ -36,6 +37,7 @@ const moduleLabels = {
 };
 
 const commands = [
+  ...music.commands,
   new SlashCommandBuilder()
     .setName("moonbot")
     .setDescription("MoonBot server tools")
@@ -194,6 +196,7 @@ async function sendServerLog(guild, settings, title, description) {
 client.once(Events.ClientReady, async readyClient => {
   console.log(`Ready! Logged in as ${readyClient.user.tag}`);
   startControlServer(client);
+  music.init(client);
   const rest = new REST({ version: "10" }).setToken(token);
   try {
     await rest.put(Routes.applicationCommands(clientId), { body: commands });
@@ -1010,6 +1013,9 @@ client.on(Events.InteractionCreate, async interaction => {
     return interaction.editReply(results.length ? `Deine Auswahl wurde aktualisiert: ${results.join(", ")}` : "Deine Self-Roles-Auswahl wurde aktualisiert.");
   }
 });
+
+client.on("raw", data => music.sendRawData(data));
+client.on(Events.InteractionCreate, interaction => music.handleInteraction(interaction));
 
 client.login(token).catch(error => {
   console.error("Discord login failed:", error);
