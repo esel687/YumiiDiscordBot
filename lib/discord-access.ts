@@ -18,7 +18,7 @@ export async function hasLiveDashboardAccess(guildId: string) {
     const rolesResponse = await fetch(`https://discord.com/api/v10/guilds/${guildId}/roles`, { headers, cache: "no-store", signal: AbortSignal.timeout(6000) });
     if (!rolesResponse.ok) return false;
     const roles = await rolesResponse.json() as Array<{ id: string; permissions: string }>;
-    return member.roles.some(roleId => {
+    return [guildId, ...member.roles].some(roleId => {
       const role = roles.find(item => item.id === roleId);
       return role ? (BigInt(role.permissions) & 0x8n) === 0x8n : false;
     });
