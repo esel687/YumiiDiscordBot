@@ -3,6 +3,7 @@ const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require("disc
 const { getGuildSettings } = require("./config-store");
 const COLOR = 0x8b5cf6;
 let manager = null;
+const failedGuilds = new Set();
 const commands = [
   new SlashCommandBuilder().setName("play").setDescription("Spielt einen Titel oder fügt ihn zur Warteschlange hinzu").addStringOption(o=>o.setName("suche").setDescription("Titel oder unterstützter Musik-Link").setRequired(true).setMaxLength(500)).toJSON(),
   new SlashCommandBuilder().setName("pause").setDescription("Pausiert die aktuelle Wiedergabe").toJSON(),
@@ -56,10 +57,34 @@ function init(client) {
     channel.send({ embeds: [card] }).catch(() => {});
   });
   manager.on("queueEnd", player => {
+    if (failedGuilds.has(player.guildId)) {
+      failedGuilds.delete(player.guildId);
+      return;
+    }
     const channel = client.channels.cache.get(player.textChannelId);
     if (channel && channel.isTextBased()) channel.send({ embeds: [embed("Warteschlange beendet", "Alle Titel wurden abgespielt.")] }).catch(() => {});
   });
-  manager.on("trackError", (player, track, payload) => console.error("Lavalink track error:", payload?.exception?.message || payload));
+  manager.on("trackError", (player, track, payload) => {
+    failedGuilds.add(player.guildId);
+    const info = track?.info || {};
+    console.error("LAVALINK_TRACK_ERROR", JSON.stringify({
+      guildId: player?.guildId,
+      title: info.title,
+      identifier: info.identifier,
+      sourceName: info.sourceName,
+      uri: info.uri,
+      payload
+    }, null, 2));
+  });
+  manager.on("trackStuck", (player, track, payload) => {
+    const info = track?.info || {};
+    console.error("LAVALINK_TRACK_STUCK", JSON.stringify({
+      guildId: player?.guildId, title: info.title, identifier: info.identifier,
+      thresholdMs: payload?.thresholdMs, payload
+    }, null, 2));
+  });
+  manager.on("nodeError", (node, error) => console.error("LAVALINK_NODE_ERROR", node?.id, error?.stack || error));
+  manager.on("nodeDisconnect", (node, code, reason) => console.error("LAVALINK_NODE_DISCONNECT", node?.id, code, reason));
   manager.init({ id: client.user.id, username: client.user.username }).catch(error => console.error("Lavalink initialization failed:", error));
 }
 async function handleInteraction(interaction) {
