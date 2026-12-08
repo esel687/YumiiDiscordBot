@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
         return g.owner || (permissions & 0x20n) === 0x20n || (permissions & 0x8n) === 0x8n;
       })
       .sort((a, b) => Number(b.owner) - Number(a.owner))
-      .map(({ id, name, icon, owner }) => ({ id, name, icon, owner }));
+      .map(({ id, name, icon, owner, permissions }) => ({ id, name, icon, owner, permissions }));
 
     // Keep the cookie comfortably below common browser cookie-size limits.
     const sessionUser = {
