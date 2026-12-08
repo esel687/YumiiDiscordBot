@@ -1343,3 +1343,50 @@ input,select,textarea{font-size:16px}
     white-space:nowrap!important;
   }
 }
+
+
+/* LunovaBot live music dashboard */
+.music-dashboard{margin:22px 0 8px;padding:20px;border:1px solid #623578;border-radius:16px;background:linear-gradient(145deg,#1b1028,#100a19);box-shadow:0 12px 32px #0006}
+.music-dashboard-head,.music-queue-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.music-dashboard-head h2,.music-queue-head h3{display:flex;align-items:center;gap:9px;margin:0;color:#fff0ff;font:600 17px 'Space Grotesk'}
+.music-dashboard-head h2 svg,.music-queue-head h3 svg{color:#e879f9}
+.music-dashboard-head p,.music-queue-head p{margin:6px 0 0;color:#bba6c9;font-size:11px}
+.music-live-badge,.music-idle-badge{flex-shrink:0;padding:7px 10px;border:1px solid #a855f7;border-radius:20px;background:#32103f;color:#f0abfc;font-size:9px;font-weight:800;letter-spacing:1px}
+.music-live-badge{border-color:#a34ad0;box-shadow:0 0 15px #c026d944}
+.music-idle-badge{border-color:#554360;background:#1a1222;color:#b49bc4}
+.music-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:15px;margin-top:18px;align-items:stretch}
+.music-video-panel,.music-queue-panel{min-width:0;border:1px solid #432653;border-radius:13px;background:#100a19;overflow:hidden}
+.music-video-frame{width:100%;aspect-ratio:16/9;background:#080510;display:grid;place-items:center}
+.music-video-frame iframe,.music-video-frame>a,.music-video-frame>a img{width:100%;height:100%;border:0;display:block;object-fit:cover}
+.music-video-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:#bba6c9;text-align:center;padding:20px}
+.music-video-empty svg{color:#d946ef}
+.music-video-empty strong{color:#fff0ff;font-size:14px}
+.music-video-empty span{font-size:11px}
+.music-now-playing{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px 9px}
+.music-now-playing small{color:#e879f9;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.music-now-playing h3{margin:5px 0 3px;color:#fff0ff;font-size:15px;line-height:1.35}
+.music-now-playing p{margin:0;color:#bba6c9;font-size:11px}
+.music-now-playing>a{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border:1px solid #623578;border-radius:9px;color:#f0abfc}
+.music-requester{display:flex;align-items:center;gap:7px;padding:8px 16px 12px;color:#bba6c9;font-size:10px}
+.music-requester strong{color:#f0abfc}
+.music-requester small{margin-left:auto;color:#987eaa}
+.music-player-foot{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-top:1px solid #38204d;color:#a98fb8;font-size:10px}
+.music-queue-panel{display:flex;flex-direction:column}
+.music-queue-head{padding:15px 15px 12px;border-bottom:1px solid #38204d}
+.music-queue-head h3{font-size:15px}
+.music-queue-head>span{color:#a98fb8;font-size:8px;letter-spacing:1px}
+.music-queue-empty{display:grid;place-items:center;flex:1;min-height:180px;padding:22px;color:#bba6c9;text-align:center;font-size:11px;line-height:1.7}
+.music-queue-empty b{color:#f0abfc}
+.music-queue-list{max-height:430px;overflow:auto}
+.music-queue-item{display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid #2c1a39}
+.music-queue-number{width:19px;flex-shrink:0;color:#d58be9;font:700 11px 'Space Grotesk';text-align:center}
+.music-queue-item>img,.music-queue-cover{width:42px;height:42px;flex-shrink:0;border-radius:7px;object-fit:cover;background:#281336}
+.music-queue-cover{display:grid;place-items:center;color:#e879f9}
+.music-queue-song{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.music-queue-song strong{overflow:hidden;color:#fff0ff;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.music-queue-song small{overflow:hidden;color:#b49bc4;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.music-queue-song .music-queue-requester{color:#e2a2f1}
+.music-queue-duration{flex-shrink:0;color:#987eaa;font-size:9px}
+.music-queue-note{margin-top:auto;padding:10px 12px;color:#8f789e;font-size:9px;text-align:center}
+@media(max-width:760px){.music-dashboard{padding:14px}.music-dashboard-grid{grid-template-columns:1fr}.music-queue-list{max-height:320px}}
+@media(max-width:420px){.music-dashboard-head{align-items:flex-start}.music-live-badge,.music-idle-badge{font-size:8px;padding:6px 8px}.music-player-foot{font-size:9px}.music-now-playing h3{font-size:13px}}
