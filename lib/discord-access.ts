@@ -3,7 +3,7 @@ import { readSession } from "@/lib/session";
 // Re-check Discord permissions against the live guild/member data on every request.
 export async function hasLiveDashboardAccess(guildId: string) {
   const session = await readSession();
-  if (!session || !/^\\d{17,20}$/.test(guildId)) return false;
+  if (!session || !/^\d{17,20}$/.test(guildId)) return false;
   const token = process.env.DISCORD_TOKEN;
   if (!token) return false;
   const headers = { Authorization: `Bot ${token}` };
