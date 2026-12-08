@@ -1,9 +1,21 @@
 import Link from "next/link";
 
 export const metadata = { title: "Changelog | LunovaBot", description: "Alle Neuigkeiten, Verbesserungen, Fehlerbehebungen und neuen Funktionen von LunovaBot im Überblick." };
-import { ArrowLeft, CheckCircle2, Globe2, LayoutDashboard, Smartphone, UserRound, Wrench, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Globe2, LayoutDashboard, Smartphone, UserRound, Wrench, ShieldCheck, Headphones } from "lucide-react";
 
 const updates = [
+  {
+    date: "8. Dezember 2026",
+    title: "Neues Musikmodul",
+    tag: "Neue Funktion",
+    icon: Headphones,
+    items: [
+      "Ein eigenständiges Musikmodul mit eigener Dashboard-Seite wurde ergänzt.",
+      "Neue Slash-Commands: /play, /pause, /resume, /skip, /stop, /queue, /volume, /loop, /shuffle, /nowplaying und /leave.",
+      "Der Player nutzt einen Lavalink-Musikserver; dessen Zugangsdaten werden sicher beim Bot-Hosting hinterlegt.",
+      "DJ-Rolle, Standardlautstärke und Warteschlangenlimit lassen sich pro Discord-Server einstellen."
+    ]
+  },
   {
     date: "1. Dezember 2026",
     title: "LunovaBot – neues Branding",
