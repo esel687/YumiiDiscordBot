@@ -11,7 +11,7 @@ async function authorizedGuild(request: NextRequest) {
 }
 
 function config() {
-  const base = process.env.MOONBOT_API_URL?.replace(/\\/$/, "");
+  const base = process.env.MOONBOT_API_URL?.replace(/\/$/, "");
   const secret = process.env.MOONBOT_API_SECRET;
   if (!base || !secret) return null;
   try {
