@@ -25,7 +25,8 @@ function defaults() {
     antiSpam: { enabled: false, maxMessages: 5, intervalSeconds: 6, action: "delete_warn" },
     antiLinks: { enabled: false, allowedChannelId: "", allowedDomains: [], action: "delete_warn" },
     giveaways: { enabled: false, channelId: "" },
-    logs: { enabled: false, channelId: "", moderation: true, messageDelete: true, messageEdit: true, memberJoin: true, memberLeave: true, memberUpdate: true, bans: true, channels: true, roles: true, voice: false }
+    logs: { enabled: false, channelId: "", moderation: true, messageDelete: true, messageEdit: true, memberJoin: true, memberLeave: true, memberUpdate: true, bans: true, channels: true, roles: true, voice: false },
+    music: { enabled: false, djRoleId: "", defaultVolume: 70, maxQueueSize: 100 }
   };
 }
 function normalizeSettings(input) {
@@ -117,6 +118,12 @@ function normalizeSettings(input) {
       channels: value.logs?.channels !== false,
       roles: value.logs?.roles !== false,
       voice: value.logs?.voice === true
+    },
+    music: {
+      enabled: value.music?.enabled === true,
+      djRoleId: stringValue(value.music?.djRoleId, 24),
+      defaultVolume: Math.min(100, Math.max(1, Number(value.music?.defaultVolume) || 70)),
+      maxQueueSize: Math.min(200, Math.max(10, Number(value.music?.maxQueueSize) || 100))
     }
   };
 }
@@ -131,7 +138,7 @@ function setGuildSettings(guildId, settings) {
 }
 function setGuildModule(guildId, moduleName, enabled) {
   const current = getGuildSettings(guildId);
-  if (!["welcome", "tickets", "autorole", "rolePrefix", "selfroles", "automod", "aiChat", "voiceMaster", "antiSpam", "antiLinks", "giveaways", "logs"].includes(moduleName)) throw new Error("Unknown module");
+  if (!["welcome", "tickets", "autorole", "rolePrefix", "selfroles", "automod", "aiChat", "voiceMaster", "antiSpam", "antiLinks", "giveaways", "logs", "music"].includes(moduleName)) throw new Error("Unknown module");
   current[moduleName].enabled = enabled;
   return setGuildSettings(guildId, current);
 }
