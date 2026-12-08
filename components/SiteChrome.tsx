@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowRight, LockKeyhole, Menu, X } from "lucide-react";
 import AccountMenu from "./AccountMenu";
 import LanguageTools from "./LanguageTools";
@@ -7,6 +8,7 @@ import LanguageTools from "./LanguageTools";
 type User = { id: string; username: string; global_name: string | null; avatar: string | null };
 
 export default function SiteChrome({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [navOpen, setNavOpen] = useState(false);
@@ -14,6 +16,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
     fetch("/api/auth/me", { cache: "no-store" }).then(response => response.json())
       .then(data => setUser(data.user ?? null)).catch(() => setUser(null)).finally(() => setLoading(false));
   }, []);
+  if (pathname === "/activity") return <>{children}</>;
   return <>
     <header className="publicNav">
       <a className="brand" href="/"><span className="brandIcon"><img src="/moonbot-logo.svg" alt="LunovaBot Logo" /></span><span>Lunova<span className="accent">Bot</span></span></a>
