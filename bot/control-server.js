@@ -1,6 +1,7 @@
 const http = require("node:http");
 const { timingSafeEqual } = require("node:crypto");
 const { getGuildSettings, setGuildSettings } = require("./config-store");
+const music = require("./music");
 const ticketStore = require("./ticket-store");
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder } = require("discord.js");
 const { renderTicketPlaceholders } = require("../shared/ticket-message");
@@ -214,6 +215,15 @@ function startControlServer(client) {
         console.error("Ticket-API-Fehler:", error);
         return send(res, 400, { ok: false, error: error.message || "Die Ticket-Anfrage konnte nicht verarbeitet werden." });
       }
+    }
+    const musicMatch = /^\/guilds\/(\d{17,20})\/music$/.exec((req.url || "").split("?")[0]);
+    if (musicMatch && req.method === "GET") {
+      const guildId = musicMatch[1];
+      const guild = await client.guilds.fetch(guildId).catch(() => null);
+      if (!guild) return send(res, 404, { error: "LunovaBot ist nicht auf diesem Discord-Server." });
+      const settings = getGuildSettings(guildId);
+      if (settings.music?.enabled !== true) return send(res, 200, { enabled: false, active: false, paused: false, current: null, upcoming: [], volume: 0, voiceChannel: null });
+      return send(res, 200, { enabled: true, ...music.getMusicState(guildId) });
     }
     const match = /^\/guilds\/(\d{17,20})\/(settings|resources|actions\/ticket-panel)$/.exec((req.url || "").split("?")[0]);
     if (!match) return send(res, 404, { error: "Not found" });
