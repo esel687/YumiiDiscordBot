@@ -20,15 +20,15 @@ function ensureLavaSrcConfig() {
   if (!fs.existsSync(configPath)) return;
   let yaml = fs.readFileSync(configPath, "utf8");
   if (!yaml.includes("lavasrc-plugin")) {
-    if (!/^lavalink:\\s*$/m.test(yaml)) {
+    if (!/^lavalink:\s*$/m.test(yaml)) {
       console.warn("LavaSrc: Kein oberster 'lavalink:'-Abschnitt in application.yml gefunden; Plugin-Konfiguration wurde nicht verändert.");
       return;
     }
-    yaml = yaml.replace(/^lavalink:\\s*$/m, 'lavalink:\\n  plugins:\\n    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"\\n      repository: "https://maven.lavalink.dev/releases"');
+    yaml = yaml.replace(/^lavalink:\s*$/m, 'lavalink:\n  plugins:\n    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"\n      repository: "https://maven.lavalink.dev/releases"');
   }
-  if (!/^plugins:\\s*$/m.test(yaml)) {
-    yaml = yaml.trimEnd() + '\\n\\nplugins:\\n  lavasrc:\\n    providers:\\n      - "scsearch:%QUERY%"\\n    sources:\\n      spotify: true\\n    spotify:\\n      clientId: "${SPOTIFY_CLIENT_ID:}"\\n      clientSecret: "${SPOTIFY_CLIENT_SECRET:}"\\n      countryCode: "DE"\\n';
-  } else if (!/^  lavasrc:\\s*$/m.test(yaml)) {
+  if (!/^plugins:\s*$/m.test(yaml)) {
+    yaml = yaml.trimEnd() + '\n\nplugins:\n  lavasrc:\n    providers:\n      - "scsearch:%QUERY%"\n    sources:\n      spotify: true\n    spotify:\n      clientId: "${SPOTIFY_CLIENT_ID:}"\n      clientSecret: "${SPOTIFY_CLIENT_SECRET:}"\n      countryCode: "DE"\n';
+  } else if (!/^  lavasrc:\s*$/m.test(yaml)) {
     console.warn("LavaSrc: Ein eigener root-plugins-Abschnitt existiert bereits. Bitte lavasrc dort ergänzen.");
     return;
   }
