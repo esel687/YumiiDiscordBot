@@ -11,7 +11,7 @@ type DiscordRole={id:string;name:string;color:string;position:number};
 type Resources={channels:DiscordChannel[];roles:DiscordRole[]};
 const modules=[
   {key:"giveaways",name:"Giveaways",icon:Gift,desc:"Wofür: Gewinnspiele für deine Community veranstalten. Kann: über /moonbot giveaway ein Gewinnspiel mit Preis und Laufzeit starten, an dem Mitglieder per 🎉-Reaktion teilnehmen."},
-  {key:"music",name:"Musik",icon:Music,desc:"Ein eigener Musikplayer für deinen Server. Mitglieder können Titel hinzufügen, die Warteschlange ansehen und die Wiedergabe mit Slash-Commands steuern. Für Audio ist ein Musikserver erforderlich."},
+  {key:"music",name:"Musik",icon:Music,desc:"Ein eigener Musikplayer für deinen Server. Spiele Songs über YouTube und SoundCloud und sieh die aktuelle Wiedergabe samt Warteschlange direkt im Dashboard."},
   {key:"voiceMaster",name:"Temp Voice",icon:Headphones,desc:"Wofür: Mitglieder bekommen eigene temporäre Sprachräume. Kann: beim Betreten des festgelegten Startkanals einen persönlichen Sprachkanal mit konfigurierbarem Namen und Nutzerlimit erstellen."},
   {key:"welcome",name:"Willkommensnachrichten",icon:Bell,desc:"Wofür: Neue Mitglieder willkommen heißen. Kann: beim Beitritt eine Nachricht im ausgewählten Kanal senden, mit anpassbarem Text, Titel, Farbe und optionaler Erwähnung."},
   {key:"autorole",name:"Auto Role",icon:UserPlus,desc:"Wofür: Neue Mitglieder direkt einer Startrolle zuweisen. Kann: jedem beitretenden Mitglied automatisch die ausgewählte Discord-Rolle geben."},
