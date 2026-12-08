@@ -21,7 +21,7 @@ if (!clientId) {
   process.exit(1);
 }
 
-const modules = ["welcome", "tickets", "autorole", "selfroles", "automod", "aiChat", "antiSpam", "antiLinks", "logs", "giveaways", "voiceMaster"];
+const modules = ["welcome", "tickets", "autorole", "selfroles", "automod", "aiChat", "antiSpam", "antiLinks", "logs", "giveaways", "voiceMaster", "music"];
 const moduleLabels = {
   welcome: "Willkommensnachrichten",
   tickets: "Ticketsystem",
@@ -33,7 +33,8 @@ const moduleLabels = {
   antiLinks: "Anti Links",
   logs: "Logs",
   giveaways: "Giveaways",
-  voiceMaster: "Temp Voice"
+  voiceMaster: "Temp Voice",
+  music: "Musik"
 };
 
 const commands = [
