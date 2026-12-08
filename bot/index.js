@@ -1125,12 +1125,9 @@ client.on(Events.InteractionCreate, async interaction => {
   }
 });
 
-client.on("raw", data => music.sendRawData(data));
 client.on(Events.InteractionCreate, interaction => music.handleInteraction(interaction));
 
-ensureLavalink().finally(() => {
-  client.login(token).catch(error => {
-    console.error("Discord login failed:", error);
-    process.exit(1);
-  });
+client.login(token).catch(error => {
+  console.error("Discord login failed:", error);
+  process.exit(1);
 });
