@@ -104,9 +104,22 @@ async function handleInteraction(interaction) {
       if (!player) player = manager.createPlayer({ guildId: interaction.guildId, voiceChannelId: voice.id, textChannelId: interaction.channelId, selfDeaf: true, volume: settings.music.defaultVolume || 70 });
       await player.connect();
       const query = interaction.options.getString("suche", true).trim();
-      const searchInput = /^https?:\/\//i.test(query) ? query : `spsearch:${query}`;
-      const result = await player.search({ query: searchInput }, interaction.user);
-      if (!result || !result.tracks || !result.tracks.length) return interaction.editReply({ embeds: [embed("Nichts gefunden", "Für deine Suche wurde kein abspielbarer Titel gefunden.")] });
+      const isUrl = /^https?:\/\//i.test(query);
+      let result;
+      if (isUrl) {
+        result = await player.search({ query }, interaction.user);
+      } else {
+        // Erst Spotify-Metadaten versuchen; ohne Spotify-Zugangsdaten auf SoundCloud ausweichen.
+        try {
+          result = await player.search({ query: `spsearch:${query}` }, interaction.user);
+        } catch (spotifyError) {
+          console.warn("Spotify-Suche fehlgeschlagen, versuche SoundCloud:", spotifyError?.message || spotifyError);
+        }
+        if (!result?.tracks?.length) {
+          result = await player.search({ query: `scsearch:${query}` }, interaction.user);
+        }
+      }
+      if (!result || !result.tracks || !result.tracks.length) return interaction.editReply({ embeds: [embed("Nichts gefunden", "Spotify und SoundCloud haben für deine Suche keine passenden Titel gefunden. Für Spotify-Suche müssen außerdem Spotify-API-Zugangsdaten in der Hosting-Umgebung hinterlegt sein.")] });
       const tracks = result.loadType === "playlist" ? result.tracks.slice(0, 50) : [result.tracks[0]];
       const max = settings.music.maxQueueSize || 100;
       if (player.queue.tracks.length + tracks.length > max) return interaction.editReply({ embeds: [embed("Warteschlange voll", "Die maximale Warteschlangenlänge wurde erreicht.")] });
