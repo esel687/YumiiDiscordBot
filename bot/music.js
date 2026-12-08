@@ -43,7 +43,7 @@ function init(client) {
     sendToShard: (guildId, payload) => client.guilds.cache.get(guildId)?.shard?.send(payload),
     autoSkip: true,
     client: { id: client.user.id, username: client.user.username },
-    playerOptions: { defaultSearchPlatform: "spsearch", onDisconnect: { autoReconnect: true, destroyPlayer: false }, onEmptyQueue: { destroyAfterMs: 30000 } },
+    playerOptions: { defaultSearchPlatform: "ytsearch", onDisconnect: { autoReconnect: true, destroyPlayer: false }, onEmptyQueue: { destroyAfterMs: 30000 } },
     queueOptions: { maxPreviousTracks: 10 }
   });
   manager.on("trackStart", (player, track) => {
@@ -109,17 +109,26 @@ async function handleInteraction(interaction) {
       if (isUrl) {
         result = await player.search({ query }, interaction.user);
       } else {
-        // Erst Spotify-Metadaten versuchen; ohne Spotify-Zugangsdaten auf SoundCloud ausweichen.
-        try {
-          result = await player.search({ query: `spsearch:${query}` }, interaction.user);
-        } catch (spotifyError) {
-          console.warn("Spotify-Suche fehlgeschlagen, versuche SoundCloud:", spotifyError?.message || spotifyError);
-        }
-        if (!result?.tracks?.length) {
-          result = await player.search({ query: `scsearch:${query}` }, interaction.user);
+        // Alle Quellen nacheinander testen. Spotify benötigt eigene API-Zugangsdaten;
+        // YouTube läuft über das aktuelle Lavalink-Plugin, SoundCloud bleibt letzter Fallback.
+        const providers = [];
+        if (process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET) providers.push(["Spotify", `spsearch:${query}`]);
+        providers.push(["YouTube", `ytsearch:${query}`], ["SoundCloud", `scsearch:${query}`]);
+        for (const [provider, providerQuery] of providers) {
+          try {
+            const found = await player.search({ query: providerQuery }, interaction.user);
+            if (found?.tracks?.length) {
+              result = found;
+              console.log(`Musiksuche erfolgreich: ${provider} (${found.tracks.length} Treffer)`);
+              break;
+            }
+            console.warn(`Musiksuche: Keine Treffer bei ${provider}.`);
+          } catch (searchError) {
+            console.warn(`Musiksuche ${provider} fehlgeschlagen:`, searchError?.message || searchError);
+          }
         }
       }
-      if (!result || !result.tracks || !result.tracks.length) return interaction.editReply({ embeds: [embed("Nichts gefunden", "Spotify und SoundCloud haben für deine Suche keine passenden Titel gefunden. Für Spotify-Suche müssen außerdem Spotify-API-Zugangsdaten in der Hosting-Umgebung hinterlegt sein.")] });
+      if (!result || !result.tracks || !result.tracks.length) return interaction.editReply({ embeds: [embed("Nichts gefunden", "Keine Musikquelle hat einen Titel geliefert. Prüfe in der Bot-Hosting-Konsole, ob die YouTube- und LavaSrc-Plugins geladen wurden. Spotify-Suche benötigt zusätzlich SPOTIFY_CLIENT_ID und SPOTIFY_CLIENT_SECRET.")] });
       const tracks = result.loadType === "playlist" ? result.tracks.slice(0, 50) : [result.tracks[0]];
       const max = settings.music.maxQueueSize || 100;
       if (player.queue.tracks.length + tracks.length > max) return interaction.editReply({ embeds: [embed("Warteschlange voll", "Die maximale Warteschlangenlänge wurde erreicht.")] });
