@@ -212,4 +212,22 @@ async function handleInteraction(interaction) {
   }
 }
 
-module.exports = { commands, init, handleInteraction, getMusicState };
+async function controlMusic(guildId, userId, action, client) {
+  const allowed = new Set(["pause", "resume", "skip"]);
+  if (!allowed.has(action)) throw new Error("Diese Aktion ist nicht erlaubt.");
+  const queue = getQueue(guildId);
+  if (!queue?.voiceChannel) throw new Error("Aktuell läuft keine Musik.");
+  const guild = await client.guilds.fetch(guildId);
+  const member = await guild.members.fetch(userId).catch(() => null);
+  if (!member) throw new Error("Discord-Mitglied konnte nicht gefunden werden.");
+  if (member.voice?.channelId !== queue.voiceChannel.id) throw new Error("Du musst im selben Sprachkanal wie LunovaBot sein.");
+  const settings = getGuildSettings(guildId);
+  const djRole = settings.music?.djRoleId;
+  const isAdmin = member.permissions?.has(PermissionFlagsBits.ManageGuild);
+  if (djRole && !isAdmin && !member.roles.cache.has(djRole)) throw new Error("Für die Musiksteuerung benötigst du die DJ-Rolle.");
+  if (action === "pause") await queue.pause();
+  if (action === "resume") await queue.resume();
+  if (action === "skip") await queue.skip();
+  return getMusicState(guildId);
+}
+module.exports = { commands, init, handleInteraction, getMusicState, controlMusic };
