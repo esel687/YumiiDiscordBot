@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: NextRequest) {
   const guildId = request.nextUrl.searchParams.get("guildId");
   if (!guildId || !await hasLiveDashboardAccess(guildId)) return NextResponse.json({ error: "Du benötigst Administrator-Berechtigungen auf diesem Discord-Server." }, { status: 403 });
-  const base = process.env.MOONBOT_API_URL?.replace(/\\/$/, "");
+  const base = process.env.MOONBOT_API_URL?.replace(/\/$/, "");
   const secret = process.env.MOONBOT_API_SECRET;
   if (!base || !secret) return NextResponse.json({ error: "Bot-Verbindung ist noch nicht konfiguriert." }, { status: 503 });
   try {
