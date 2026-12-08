@@ -69,7 +69,7 @@ export async function GET(request: NextRequest) {
     const guilds = allGuilds
       .filter(g => {
         const permissions = BigInt(g.permissions);
-        return g.owner || (permissions & 0x20n) === 0x20n || (permissions & 0x8n) === 0x8n;
+        return g.owner || (permissions & 0x8n) === 0x8n;
       })
       .sort((a, b) => Number(b.owner) - Number(a.owner))
       .map(({ id, name, icon, owner, permissions }) => ({ id, name, icon, owner, permissions }));
