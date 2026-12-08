@@ -35,7 +35,8 @@ function getYouTubeVideoId(url?: string | null) {
 export default function ModuleDashboardPage(){
  const params=useParams<{guildId:string;module:string}>(), guildId=params.guildId, key=params.module, info=modules[key];
  const [settings,setSettings]=useState<any>(null),[channels,setChannels]=useState<any[]>([]),[roles,setRoles]=useState<any[]>([]);
- const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");\n const [musicState,setMusicState]=useState<any>(null),[musicError,setMusicError]=useState(""),[musicLoading,setMusicLoading]=useState(false);
+ const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [musicState,setMusicState]=useState<any>(null),[musicError,setMusicError]=useState(""),[musicLoading,setMusicLoading]=useState(false);
  useEffect(()=>{if(!info){setLoading(false);return;} Promise.all([
  fetch("/api/bot/settings?guildId="+encodeURIComponent(guildId),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"Einstellungen konnten nicht geladen werden.");return d;}),
  fetch("/api/bot/resources?guildId="+encodeURIComponent(guildId),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"Serverdaten konnten nicht geladen werden.");return d;})
