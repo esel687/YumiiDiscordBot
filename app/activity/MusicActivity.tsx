@@ -37,7 +37,8 @@ export default function MusicActivity({ clientId }: { clientId: string }) {
     let alive = true;
     async function connect() {
       if (!clientId) throw new Error("Die Discord-Anwendungs-ID ist auf dem Server noch nicht konfiguriert.");
-      const { DiscordSDK } = await import("@discord/embedded-app-sdk");
+      const { DiscordSDK, patchUrlMappings } = await import("@discord/embedded-app-sdk");
+      patchUrlMappings([{ prefix: "/youtube", target: "youtube-nocookie.com" }]);
       const sdk = new DiscordSDK(clientId);
       await sdk.ready();
       const { code } = await sdk.commands.authorize({
@@ -110,7 +111,7 @@ export default function MusicActivity({ clientId }: { clientId: string }) {
         <section style={{background:"#ffffff0b",border:"1px solid #ffffff18",borderRadius:22,padding:18,boxShadow:"0 20px 60px #0005",minWidth:0}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}><div style={{fontWeight:750,fontSize:16}}>Jetzt läuft</div><div style={{fontSize:12,color:"#a9a2c2"}}>{music?.voiceChannel || "Kein Sprachkanal"}</div></div>
           <div style={{width:"100%",aspectRatio:"16 / 9",background:"linear-gradient(135deg,#21183c,#11111d)",borderRadius:16,overflow:"hidden",display:"grid",placeItems:"center",border:"1px solid #ffffff18"}}>
-            {videoId ? <iframe title="Musikvideo" src={"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(videoId)+"?autoplay=1&rel=0"} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen style={{width:"100%",height:"100%",border:0}}/> :
+            {videoId ? <iframe title="Musikvideo" src={"/youtube/embed/"+encodeURIComponent(videoId)+"?autoplay=1&rel=0"} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen style={{width:"100%",height:"100%",border:0}}/> :
               current?.thumbnail ? <div style={{position:"relative",width:"100%",height:"100%",display:"grid",placeItems:"center"}}><img src={current.thumbnail} alt="" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",opacity:.34,filter:"blur(10px)"}}/><img src={current.thumbnail} alt="Musik-Cover" style={{position:"relative",maxWidth:"70%",maxHeight:"80%",objectFit:"contain",borderRadius:12,boxShadow:"0 12px 50px #0008"}}/></div> :
               <div style={{textAlign:"center",color:"#b9afd5",padding:24}}><Music2 size={54} style={{opacity:.7,marginBottom:12}}/><div style={{fontWeight:700,fontSize:18}}>Dein Musikvideo erscheint hier</div><div style={{fontSize:13,marginTop:6,color:"#8e87a9"}}>Starte einen Titel mit /play in deinem Sprachkanal</div></div>}
           </div>
