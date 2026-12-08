@@ -60,6 +60,7 @@ function init(client) {
     if (channel && channel.isTextBased()) channel.send({ embeds: [embed("Warteschlange beendet", "Alle Titel wurden abgespielt.")] }).catch(() => {});
   });
   manager.on("trackError", (player, track, payload) => console.error("Lavalink track error:", payload?.exception?.message || payload));
+  manager.init({ id: client.user.id, username: client.user.username }).catch(error => console.error("Lavalink initialization failed:", error));
 }
 async function handleInteraction(interaction) {
   if (!interaction.isChatInputCommand() || !commands.some(command => command.name === interaction.commandName)) return;
