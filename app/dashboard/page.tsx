@@ -7,7 +7,7 @@ import {
   CheckCircle2, RefreshCw
 } from "lucide-react";
 
-type Guild = { id: string; name: string; icon: string | null; owner: boolean };
+type Guild = { id: string; name: string; icon: string | null; owner: boolean; permissions?: string };
 type User = { id: string; username: string; global_name: string | null; avatar: string | null; guilds: Guild[] };
 
 function ServerCard({ guild, installed }: { guild: Guild; installed: boolean }) {
@@ -23,7 +23,7 @@ function ServerCard({ guild, installed }: { guild: Guild; installed: boolean }) 
       </span>
       <span className="serverInfo">
         <strong>{guild.name}</strong>
-        <small>{guild.owner ? "Server-Inhaber" : "Administrator / Server verwalten"}</small>
+        <small>{guild.owner ? "Server-Inhaber" : "Administrator"}</small>
       </span>
       {installed ? (
         <a className="serverCheck manageServerLink" href={`/dashboard/${guild.id}`}>
@@ -98,7 +98,7 @@ export default function Dashboard() {
     );
   }
 
-  const manageableGuilds = (user.guilds ?? []).filter(guild => guild.owner === true);
+  const manageableGuilds = (user.guilds ?? []).filter(guild => { try { return guild.owner === true || (BigInt(guild.permissions || "0") & 0x8n) === 0x8n; } catch { return false; } });
   const installedSet = new Set(installedIds ?? []);
   const installedGuilds = manageableGuilds.filter(guild => installedSet.has(guild.id));
   const addableGuilds = manageableGuilds.filter(guild => !installedSet.has(guild.id));
@@ -110,7 +110,7 @@ export default function Dashboard() {
         <a className="backLink" href="/"><ArrowLeft size={15} /> Zur Startseite</a>
         <div className="eyebrow"><ShieldCheck size={14} /> DEINE COMMUNITYS</div>
         <h1>Dein Dashboard</h1>
-        <p>Hier kannst du LunovaBot ausschließlich auf Servern einstellen, deren Besitzer du bist.</p>
+        <p>Hier kannst du LunovaBot auf Servern verwalten, auf denen du Serverbesitzer oder Administrator bist.</p>
       </section>
 
       {botGuildsError && (
@@ -140,7 +140,7 @@ export default function Dashboard() {
         <div className="sectionHead">
           <div>
             <h2><Plus size={18} /> LunovaBot hinzufügen</h2>
-            <p>{addableGuilds.length} weitere Server, deren Besitzer du bist und auf denen du LunovaBot installieren kannst</p>
+            <p>{addableGuilds.length} weitere Server, auf denen du Administrator bist und LunovaBot installieren kannst</p>
           </div>
           <span className="serverCount">{addableGuilds.length} SERVER</span>
         </div>
