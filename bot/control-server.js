@@ -225,6 +225,20 @@ function startControlServer(client) {
       if (settings.music?.enabled !== true) return send(res, 200, { enabled: false, active: false, paused: false, current: null, upcoming: [], volume: 0, voiceChannel: null });
       return send(res, 200, { enabled: true, ...music.getMusicState(guildId) });
     }
+    const activityMusicMatch = /^\\/guilds\\/(\\d{17,20})\\/music\\/(pause|resume|skip)$/.exec((req.url || "").split("?")[0]);
+    if (activityMusicMatch && req.method === "POST") {
+      const guildId = activityMusicMatch[1];
+      try {
+        const body = await readBody(req);
+        if (!/^\\d{17,20}$/.test(body.userId || "")) return send(res, 400, { error: "Ungültiger Discord-Nutzer." });
+        const settings = getGuildSettings(guildId);
+        if (settings.music?.enabled !== true) return send(res, 409, { error: "Das Musikmodul ist deaktiviert." });
+        const state = await music.controlMusic(guildId, body.userId, activityMusicMatch[2], client);
+        return send(res, 200, { ok: true, ...state });
+      } catch (error) {
+        return send(res, 403, { error: error.message || "Musiksteuerung nicht möglich." });
+      }
+    }
     const match = /^\/guilds\/(\d{17,20})\/(settings|resources|actions\/ticket-panel)$/.exec((req.url || "").split("?")[0]);
     if (!match) return send(res, 404, { error: "Not found" });
     const guildId = match[1];
